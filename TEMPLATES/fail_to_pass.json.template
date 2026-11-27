@@ -1,0 +1,4 @@
+[
+  "tests/test_new_feature.py::test_feature_accepts_valid_input",
+  "tests/test_new_feature.py::test_feature_rejects_invalid_input"
+]

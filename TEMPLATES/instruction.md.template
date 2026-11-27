@@ -1,0 +1,34 @@
+# Feature: <Feature Name>
+
+## Context
+- Repository: <repo_owner>/<repo_name>
+- Domain: <e.g. CLI toolkit / schema validation / JSON library>
+- Base commit: <40_char_hash>
+- What exists today: <brief description of current behaviour>
+
+## Objective
+Implement the following new feature or behaviour change:
+<one clear, testable statement of what to build>
+
+## Requirements / Acceptance Criteria
+1. <criterion 1 — precise and testable>
+2. <criterion 2 — precise and testable>
+3. <criterion 3 — precise and testable>
+
+## Constraints
+- Do not modify existing behaviour unrelated to this feature.
+- Use only the repository's own language, dependencies, and test runner.
+- No external network access; no real credentials.
+- The feature must not already exist upstream at the base commit.
+
+## Examples
+Input: <example input>
+Expected output: <expected output>
+
+## Test Commands
+<e.g. pytest tests/test_new_feature.py::test_feature_accepts_valid_input>
+
+## Definition of Done
+- All tests in `tests/fail_to_pass.json` pass.
+- All tests in `tests/pass_to_pass.json` still pass.
+- Solution applies cleanly as a patch to the repo at base_commit.

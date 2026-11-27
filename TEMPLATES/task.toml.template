@@ -1,0 +1,22 @@
+# task.toml template — Harbor 0.25.x task metadata
+# Copy this file into each task folder as task.toml and fill in the <...> values.
+
+[repository]
+name = "<repo_owner>/<repo_name>"
+url = "<https://github.com/<repo_owner>/<repo_name>>"
+
+[task]
+# Full 40-character commit hash of the real, recent, stable starting commit.
+# The repo must build and pass its existing test suite at this commit.
+base_commit = "<40_char_commit_hash>"
+
+# Short description of the feature (must NOT exist upstream at base_commit).
+feature = "<one-line feature description>"
+
+[license]
+id = "<license identifier, e.g. BSD-3-Clause / MIT / Apache-2.0>"
+
+# Optional: Harbor-specific fields (confirm exact schema for 0.25.x)
+# [harbor]
+# language = "<python | javascript | cpp>"
+# test_runner = "<pytest | vitest | ctest>"
