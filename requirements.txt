@@ -1,0 +1,12 @@
+# TaskForge-AI Python Dependencies
+# Backend pipeline (TaskForge core)
+
+# Harbor framework (0.25.x required per hackathon rules)
+harbor==0.25.*
+
+# Testing
+pytest>=7.0.0
+
+# Python pipeline dependencies
+python-dotenv>=1.0.0
+requests>=2.31.0

@@ -1,0 +1,54 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, feature/*, fix/*, refactor/*, docs/*, test/*]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Run all tests
+        run: |
+          pytest testing/unit/ testing/backend-unit/ testing/integration/ testing/functional/ testing/regression/ testing/e2e/ -v
+
+      - name: Check file sizes (max 600 lines)
+        run: |
+          echo "Checking that no code file exceeds 600 lines..."
+          MAX_LINES=600
+          FOUND_OVERSIZED=0
+          for file in $(find . -type f \( -name "*.py" -o -name "*.js" -o -name "*.ts" -o -name "*.jsx" -o -name "*.tsx" \) -not -path "./.git/*" -not -path "./.agent-skills/*"); do
+            lines=$(wc -l < "$file")
+            if [ "$lines" -gt "$MAX_LINES" ]; then
+              echo "FAIL: $file has $lines lines (max $MAX_LINES)"
+              FOUND_OVERSIZED=1
+            fi
+          done
+          if [ "$FOUND_OVERSIZED" -eq 1 ]; then
+            echo "::error::One or more files exceed 600 lines. Modularize them."
+            exit 1
+          fi
+          echo "All files are within the 600-line limit."
+
+  branch-protection:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Warn against direct commits to main
+        run: |
+          echo "::warning::Direct commits to main are discouraged. Use feature branches and PRs."
+          exit 0

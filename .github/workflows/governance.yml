@@ -1,0 +1,62 @@
+name: Governance Enforcement
+
+on:
+  push:
+    branches: [main, feature/*, fix/*, refactor/*, docs/*, test/*, chore/*]
+  pull_request:
+    branches: [main]
+
+jobs:
+  governance-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run governance validator
+        run: npm run check:governance
+
+      - name: Run governance unit tests
+        run: npm run test:governance
+
+      - name: Check file sizes (max 600 lines)
+        run: |
+          MAX_LINES=600
+          FOUND_OVERSIZED=0
+          for file in $(find . -type f \( -name "*.py" -o -name "*.js" -o -name "*.ts" -o -name "*.jsx" -o -name "*.tsx" -o -name "*.mjs" -o -name "*.cjs" \) -not -path "./.git/*" -not -path "./node_modules/*" -not -path "./.agent-skills/*"); do
+            lines=$(wc -l < "$file")
+            if [ "$lines" -gt "$MAX_LINES" ]; then
+              echo "FAIL: $file has $lines lines (max $MAX_LINES)"
+              FOUND_OVERSIZED=1
+            fi
+          done
+          if [ "$FOUND_OVERSIZED" -eq 1 ]; then
+            echo "::error::One or more files exceed 600 lines. Modularize them."
+            exit 1
+          fi
+          echo "All files are within the 600-line limit."
+
+      - name: Render governance dashboard
+        run: npm run agents:render
+
+      - name: Upload dashboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-dashboard
+          path: docs/generated/PROJECT_DASHBOARD.md
+
+  branch-protection:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Warn against direct commits to main
+        run: |
+          echo "::warning::Direct commits to main are discouraged. Use feature branches and PRs."
+          exit 0

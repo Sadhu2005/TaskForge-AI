@@ -1,0 +1,70 @@
+---
+description: TaskForge-AI agent execution governance
+alwaysApply: true
+---
+
+# TaskForge-AI Agent Execution Governance
+
+This rule applies to **all agents** working on this project. No exceptions.
+
+## Mandatory Rules
+
+### 1. Claim Before Edit
+No agent may edit any file without first claiming the corresponding work item.
+
+- Run: `node scripts/governance/workboard.mjs claim <item-id> <agent-name>`
+- Or: `node scripts/governance/workboard.mjs claim-next <agent-name>` (for auto_start items)
+- Only claim items whose `scope.write_globs` match the files you intend to edit
+- Editing files outside claimed write_globs is a governance violation
+
+### 2. RED → GREEN TDD
+All development must follow Test-Driven Development:
+
+1. **RED**: Write a failing test first
+2. **GREEN**: Write minimal code to make the test pass
+3. **REFACTOR**: Clean up while keeping tests green
+
+No implementation code may be written without a corresponding failing test.
+
+### 3. Verification Evidence on Resolve
+When resolving a work item, you must provide verification evidence:
+
+- Run: `node scripts/governance/workboard.mjs resolve <item-id> <evidence>`
+- Evidence must include: test results, build output, or validation logs
+- Without evidence, the resolve will be rejected
+
+### 4. File Size Limit
+Every code file must be **under 600 lines**. If a file approaches this limit:
+
+- Modularize into smaller, focused files/modules
+- Split by concern (e.g., `auth.py`, `validation.py`, `models.py`)
+- CI will fail if any code file exceeds 600 lines
+
+### 5. Branching Convention
+Every change must be on its own branch:
+
+- Format: `<type>/<scope>-<short-description>`
+- Types: `feature`, `fix`, `refactor`, `docs`, `test`, `chore`, `security`
+- Scopes: `api`, `backend`, `frontend`, `testing`, `docs`, `config`, `ci`, `agents`, `harbor`
+- No direct commits to `main`
+
+### 6. API Versioning
+All backend APIs must use versioned routes:
+
+- `/api/v0/` — Experimental/preview (breaking changes possible)
+- `/api/v1/` — Stable (backward-compatible within v1)
+- No unversioned routes in production code
+
+### 7. Agent Governance Propagation
+When any agent is switched or a new agent is added:
+
+1. Read `AGENTS.md` at the project root
+2. Read `agents/governance/RULES.md`
+3. Adopt all rules before writing any code
+4. All agent-skill configurations in `.agent-skills/` apply uniformly
+
+## Enforcement
+
+- CI/CD pipeline enforces all rules via `.github/workflows/governance.yml`
+- Cursor hooks enforce claim-before-edit via `.cursor/hooks/agent-workboard.mjs`
+- Violations are logged to `.taskforge-ai/hook-log.jsonl`

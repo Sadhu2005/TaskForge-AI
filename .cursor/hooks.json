@@ -1,0 +1,44 @@
+{
+  "version": "1.0.0",
+  "project": "TaskForge-AI",
+  "hooks": {
+    "sessionStart": {
+      "command": "node .cursor/hooks/agent-workboard.mjs sessionStart <agent-name>",
+      "description": "Check unfinished claimed work and auto-claim next safe item",
+      "blocking": false
+    },
+    "afterFileEdit": {
+      "command": "node .cursor/hooks/agent-workboard.mjs afterFileEdit <file-path> <agent-name> <claimed-item-ids...>",
+      "description": "Track edits outside claimed write_globs and warn on violations",
+      "blocking": false
+    },
+    "subagentStart": {
+      "command": "node .cursor/hooks/agent-workboard.mjs subagentStart <subagent-name> <task-description>",
+      "description": "Verify subagent governance compliance before starting",
+      "blocking": false
+    },
+    "subagentStop": {
+      "command": "node .cursor/hooks/agent-workboard.mjs subagentStop <subagent-name> <completed-item-ids...>",
+      "description": "Verify subagent completed claimed work before stopping",
+      "blocking": false
+    },
+    "stop": {
+      "command": "node .cursor/hooks/agent-workboard.mjs stop <agent-name> <reason>",
+      "description": "loop_limit: 3, continue claimed work or claim next safe item",
+      "blocking": true,
+      "loop_limit": 3
+    },
+    "sessionEnd": {
+      "command": "node .cursor/hooks/agent-workboard.mjs sessionEnd <agent-name>",
+      "description": "Finalize session and write dashboard",
+      "blocking": false
+    }
+  },
+  "governance": {
+    "require_claim_before_edit": true,
+    "require_tdd_red_green": true,
+    "require_verification_evidence": true,
+    "file_size_limit": 600,
+    "branching_convention": "<type>/<scope>-<description>"
+  }
+}

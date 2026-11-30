@@ -1,0 +1,43 @@
+# === Dependencies ===
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.env.local
+.env.*.local
+
+# === Build Outputs ===
+dist/
+build/
+*.egg-info/
+.vite/
+
+# === Agent Session State (local per agent, not committed) ===
+.taskforge-ai/
+.claude/
+*.log
+
+# === IDE / Editor ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Vendor Agent Skills (large cloned repos - installed separately) ===
+.agent-skills/
+
+# === Test Coverage ===
+coverage/
+.nyc_output/
+
+# === Certificates / Secrets ===
+*.pem
+*.key
+*.crt
+secrets/

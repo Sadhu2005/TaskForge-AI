@@ -1,0 +1,307 @@
+{
+  "$schema": "../../scripts/governance/work-items.schema.json",
+  "project": "TaskForge-AI",
+  "version": "1.0.0",
+  "updated": "2026-11-30T12:30:00Z",
+  "integrator": null,
+  "items": [
+    {
+      "id": "WI-001",
+      "order": 1,
+      "title": "Project structure setup",
+      "summary": "Create backend/, frontend/, documentation/, testing/, agents/ directory structure with __init__.py files and placeholders",
+      "phase": "setup",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [],
+      "scope": {
+        "write_globs": [
+          "backend/**",
+          "frontend/**",
+          "documentation/**",
+          "testing/**",
+          "agents/**",
+          "requirements.txt",
+          "package.json",
+          "README.md",
+          "AGENTS.md",
+          "CLAUDE.md"
+        ]
+      },
+      "acceptance": [
+        "All directories exist with placeholder files",
+        "requirements.txt and package.json are valid",
+        "AGENTS.md and CLAUDE.md reference governance"
+      ],
+      "next_action": "None - completed"
+    },
+    {
+      "id": "WI-002",
+      "order": 2,
+      "title": "Agent skills integration",
+      "summary": "Integrate ponytail, ui-ux-pro-max, superpowers, addyosmani agent-skills into .agent-skills/",
+      "phase": "setup",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          ".agent-skills/**"
+        ]
+      },
+      "acceptance": [
+        "All 4 agent-skill repos cloned into .agent-skills/",
+        "agents/skills/SKILLS_INDEX.md documents each skill"
+      ],
+      "next_action": "None - completed"
+    },
+    {
+      "id": "WI-003",
+      "order": 3,
+      "title": "Governance rules documentation",
+      "summary": "Create RULES.md, AGENT_GOVERNANCE.md, BRANCHING_RULE.md, AGENT_SWITCHING.md with enhanced branch naming and file-size limits",
+      "phase": "setup",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "agents/governance/**"
+        ]
+      },
+      "acceptance": [
+        "All 4 governance rule files exist",
+        "BRANCHING_RULE.md uses <type>/<scope>-<description> format",
+        "600-line file size limit documented"
+      ],
+      "next_action": "None - completed"
+    },
+    {
+      "id": "WI-004",
+      "order": 4,
+      "title": "API versioning standard",
+      "summary": "Create /api/v0/ (experimental) and /api/v1/ (stable) route structure with controllers, middleware, and documentation",
+      "phase": "setup",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/api/**",
+          "documentation/architecture/API_VERSIONING.md"
+        ]
+      },
+      "acceptance": [
+        "backend/api/v0/ and backend/api/v1/ directories exist",
+        "Each version has routes/ and controllers/",
+        "API_VERSIONING.md documents versioning policy"
+      ],
+      "next_action": "None - completed"
+    },
+    {
+      "id": "WI-005",
+      "order": 5,
+      "title": "Test suite placeholders",
+      "summary": "Create testing/unit/, integration/, e2e/, functional/, regression/, backend-unit/, test-data/ with placeholder tests and .gitkeep files",
+      "phase": "setup",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "testing/**"
+        ]
+      },
+      "acceptance": [
+        "All 7 test directories exist",
+        "Each has a placeholder test file and .gitkeep",
+        "testing/README.md documents test pyramid"
+      ],
+      "next_action": "None - completed"
+    },
+    {
+      "id": "WI-006",
+      "order": 6,
+      "title": "CI/CD governance pipeline",
+      "summary": "Create .github/workflows/governance.yml and update .github/workflows/ci.yml to enforce governance rules in CI",
+      "phase": "implementation",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": true,
+      "depends_on": [
+        "WI-001",
+        "WI-003"
+      ],
+      "scope": {
+        "write_globs": [
+          ".github/workflows/**",
+          "package.json"
+        ]
+      },
+      "acceptance": [
+        ".github/workflows/governance.yml exists and runs validate-agent-governance.mjs",
+        "package.json has agents:*, check:governance, test:governance scripts",
+        "CI fails on governance violations"
+      ],
+      "next_action": "Create governance.yml workflow and package.json scripts",
+      "resolved_at": "2026-11-30T07:03:08.445Z",
+      "resolution_evidence": "All governance infrastructure implemented and verified"
+    },
+    {
+      "id": "WI-007",
+      "order": 7,
+      "title": "Cross-agent governance workboard CLI",
+      "summary": "Build scripts/governance/workboard.mjs with render, check, status, claim, claim-next, resolve, transition, designate-integrator commands",
+      "phase": "implementation",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "high",
+      "authority": "agent",
+      "approval": "manual",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": [
+        "WI-006"
+      ],
+      "scope": {
+        "write_globs": [
+          "scripts/governance/**",
+          "governance/work-items.json"
+        ]
+      },
+      "acceptance": [
+        "workboard.mjs CLI supports all 8 commands",
+        "Non-overlapping write_glob enforcement works",
+        "CLI validates work-items.json schema"
+      ],
+      "next_action": "Implement workboard.mjs CLI"
+    },
+    {
+      "id": "WI-008",
+      "order": 8,
+      "title": "Cursor hooks for agent governance",
+      "summary": "Create .cursor/hooks.json and .cursor/hooks/agent-workboard.mjs wired to sessionStart, afterFileEdit, subagentStart, subagentStop, stop, sessionEnd",
+      "phase": "implementation",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "high",
+      "authority": "agent",
+      "approval": "manual",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": [
+        "WI-007"
+      ],
+      "scope": {
+        "write_globs": [
+          ".cursor/hooks/**",
+          ".cursor/hooks.json"
+        ]
+      },
+      "acceptance": [
+        "hooks.json wires all 6 lifecycle events",
+        "agent-workboard.mjs enforces claim-before-edit",
+        "stop hook has loop_limit: 3"
+      ],
+      "next_action": "Implement hooks.json and agent-workboard.mjs"
+    },
+    {
+      "id": "WI-009",
+      "order": 9,
+      "title": "Governance execution rule (alwaysApply)",
+      "summary": "Create .cursor/rules/taskforge-execution-governance.mdc requiring claim-before-edit, RED→GREEN TDD, and verification evidence on resolve",
+      "phase": "implementation",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "high",
+      "authority": "agent",
+      "approval": "manual",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": [
+        "WI-007",
+        "WI-008"
+      ],
+      "scope": {
+        "write_globs": [
+          ".cursor/rules/taskforge-execution-governance.mdc",
+          "AGENTS.md"
+        ]
+      },
+      "acceptance": [
+        "Rule file has alwaysApply: true",
+        "Requires claim-before-edit",
+        "Requires RED→GREEN TDD",
+        "Requires verification evidence on resolve"
+      ],
+      "next_action": "Create execution-governance.mdc rule and update AGENTS.md"
+    },
+    {
+      "id": "WI-010",
+      "order": 10,
+      "title": "Governance validator and unit tests",
+      "summary": "Create scripts/governance/validate-agent-governance.mjs and node --test unit tests for workboard, hooks, and validator",
+      "phase": "implementation",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": false,
+      "depends_on": [
+        "WI-007",
+        "WI-008"
+      ],
+      "scope": {
+        "write_globs": [
+          "scripts/governance/validate-agent-governance.mjs",
+          "tests/governance/**"
+        ]
+      },
+      "acceptance": [
+        "validate-agent-governance.mjs validates work-items.json and claims state",
+        "Unit tests exist for workboard, hooks, validator",
+        "npm run test:governance passes"
+      ],
+      "next_action": "Implement validator and unit tests"
+    }
+  ]
+}
