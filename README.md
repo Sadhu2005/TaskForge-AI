@@ -363,7 +363,7 @@ harbor run -p tasks/duration-param-type -a oracle -e docker -k 3 --no-delete -y 
 ### Step 6 — Run the test suite and governance checks
 
 ```bash
-pytest testing/ -m "not docker" -v    # 51 fast offline tests across 6 tiers
+pytest testing/ -m "not docker" -v    # 53 fast offline tests across 6 tiers
 pytest testing/e2e/ -m docker -v      # live Docker + Harbor end-to-end test
 npm run check:governance              # 600-line limit, LF endings, workboard integrity
 npm run test:governance               # 11 governance tests
@@ -433,7 +433,7 @@ Workflow definitions: [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`
 | Harbor `oracle` run per task (3 trials) | about 29–32 s |
 | Mutation testing per task | about 5 s (5 mutants at about 1 s each) |
 | Full 5-task validation | about 8 minutes on a laptop with Docker Desktop |
-| LLM usage for all 5 tasks | 45 calls (16 unique prompts), about 166k tokens on `gpt-4o-mini`; **zero** API cost in replay mode |
+| LLM usage for all 5 tasks | 45 replay calls (16 unique cached prompts in `evidence/replay_cache/`, `cursor-agent-replay` provenance, ~166k estimated tokens); **zero** live API cost in replay mode |
 
 ### Operational feasibility
 

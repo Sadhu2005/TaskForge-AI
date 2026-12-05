@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from backend.core.config import LLMConfig
-from backend.services.llm_cache import LLMCache
+from backend.services.llm_cache import CacheEntry, LLMCache
 from backend.services.llm_client import LLMClient, LLMClientError
 
 
@@ -79,3 +80,40 @@ def test_llm_client_replay_mode_raises_on_cache_miss_without_network(tmp_path: P
     )
     with pytest.raises(LLMClientError, match="Cache miss in replay mode"):
         client.complete_json("spec", "sys", "missing prompt")
+
+
+def test_llm_client_cache_hit_logs_cached_entry_provenance(tmp_path: Path) -> None:
+    cache = LLMCache(tmp_path / "cache")
+    key = LLMCache.compute_key(
+        stage="ideate",
+        model="gpt-4o-mini",
+        system_prompt="sys",
+        user_prompt="usr",
+        temperature=0.0,
+    )
+    cache.put(
+        CacheEntry(
+            key=key,
+            stage="ideate",
+            provider="cursor-agent-replay",
+            model="gpt-4o-mini",
+            response_text='{"ok": true}',
+            prompt_tokens=123,
+            completion_tokens=45,
+        )
+    )
+    telemetry_path = tmp_path / "telemetry.jsonl"
+    client = LLMClient(
+        config=LLMConfig(provider="openai", model="gpt-4o-mini", api_key=""),
+        cache=cache,
+        telemetry_path=telemetry_path,
+        replay_mode=True,
+    )
+    out = client.complete_json("ideate", "sys", "usr")
+    assert out == {"ok": True}
+    record = json.loads(telemetry_path.read_text(encoding="utf-8").strip())
+    assert record["provider"] == "cursor-agent-replay"
+    assert record["model"] == "gpt-4o-mini"
+    assert record["cache_hit"] is True
+    assert record["prompt_tokens"] == 123
+    assert record["completion_tokens"] == 45
