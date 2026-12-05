@@ -1,0 +1,151 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..b4b5916 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -37,6 +37,7 @@ from .exceptions import MissingParameter as MissingParameter
+ from .exceptions import NoSuchCommand as NoSuchCommand
+ from .exceptions import NoSuchOption as NoSuchOption
+ from .exceptions import UsageError as UsageError
++from .formatting import export_command_schema as export_command_schema
+ from .formatting import HelpFormatter as HelpFormatter
+ from .formatting import wrap_text as wrap_text
+ from .globals import get_current_context as get_current_context
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..5f0d183 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1088,6 +1088,23 @@ class Command:
+             "deprecated": self.deprecated,
+         }
+ 
++    def export_schema(
++        self,
++        *,
++        prog_name: str | None = None,
++        include_hidden: bool = False,
++        as_json: bool = False,
++    ) -> dict[str, t.Any] | str:
++        """Export a structured JSON-serializable schema for this command."""
++        from .formatting import export_command_schema
++
++        return export_command_schema(
++            self,
++            prog_name=prog_name,
++            include_hidden=include_hidden,
++            as_json=as_json,
++        )
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..dbf5e6f 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -1,6 +1,8 @@
+ from __future__ import annotations
+ 
+ import collections.abc as cabc
++import json
++import typing as t
+ from contextlib import contextmanager
+ from gettext import gettext as _
+ 
+@@ -318,3 +320,97 @@ def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]:
+ 
+     rv.sort(key=lambda x: x[0])
+     return ", ".join(x[1] for x in rv), any_prefix_is_slash
++
++
++def _json_safe_default(value: t.Any) -> t.Any:
++    from ._utils import UNSET
++
++    if value is UNSET or value is None or callable(value):
++        return None
++    if isinstance(value, (bool, int, float, str)):
++        return value
++    if isinstance(value, (list, tuple)):
++        return [_json_safe_default(v) for v in value]
++    if isinstance(value, dict):
++        return {str(k): _json_safe_default(v) for k, v in value.items()}
++    return str(value)
++
++
++def export_command_schema(
++    command: t.Any,
++    *,
++    prog_name: str | None = None,
++    include_hidden: bool = False,
++    as_json: bool = False,
++) -> dict[str, t.Any] | str:
++    """Export a deterministic JSON-serializable schema for a Click Command or Group."""
++    from .core import Context
++    from .core import Group
++    from .core import Option
++
++    is_group = isinstance(command, Group)
++    ctx = Context(command, info_name=prog_name or command.name or "")
++    params_out: list[dict[str, t.Any]] = []
++    for param in command.get_params(ctx):
++        is_opt = isinstance(param, Option)
++        param_hidden = bool(param.hidden) if is_opt else False
++        if param_hidden and not include_hidden:
++            continue
++        raw_default = (
++            param._resolve_lazy_default(param.default)
++            if is_opt
++            else param.default
++        )
++        envvar = param.envvar
++        if isinstance(envvar, (list, tuple)):
++            envvar_out: t.Any = [str(e) for e in envvar]
++        elif envvar is not None:
++            envvar_out = str(envvar)
++        else:
++            envvar_out = None
++        params_out.append(
++            {
++                "name": param.name,
++                "kind": param.param_type_name,
++                "opts": list(param.opts),
++                "secondary_opts": list(param.secondary_opts),
++                "type_name": param.type.name,
++                "required": bool(param.required),
++                "multiple": bool(param.multiple),
++                "is_flag": bool(param.is_flag) if is_opt else False,
++                "default": _json_safe_default(raw_default),
++                "envvar": envvar_out,
++                "help": (param.help or "") if is_opt else "",
++                "hidden": param_hidden,
++            }
++        )
++
++    schema: dict[str, t.Any] = {
++        "schema_version": "1.0",
++        "name": prog_name if prog_name is not None else (command.name or ""),
++        "kind": "group" if is_group else "command",
++        "help": command.help or "",
++        "deprecated": command.deprecated,
++        "hidden": bool(command.hidden),
++        "parameters": params_out,
++    }
++    if is_group:
++        subcommands: dict[str, t.Any] = {}
++        for sub_name in sorted(command.list_commands(ctx)):
++            sub_cmd = command.get_command(ctx, sub_name)
++            if sub_cmd is None:
++                continue
++            if sub_cmd.hidden and not include_hidden:
++                continue
++            subcommands[sub_name] = export_command_schema(
++                sub_cmd,
++                prog_name=sub_name,
++                include_hidden=include_hidden,
++                as_json=False,
++            )
++        schema["chain"] = bool(command.chain)
++        schema["subcommands"] = subcommands
++
++    if as_json:
++        return json.dumps(schema, indent=2, sort_keys=True)
++    return schema

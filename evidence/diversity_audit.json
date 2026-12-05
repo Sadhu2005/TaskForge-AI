@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "covered_axes": [
+    "axis_1_param_type",
+    "axis_2_option_constraints",
+    "axis_3_dispatch_lifecycle",
+    "axis_4_introspection_formatting",
+    "axis_5_context_error_recovery"
+  ],
+  "errors": [],
+  "pairwise_symbol_overlaps": {},
+  "tasks": [
+    {
+      "task_slug": "duration-param-type",
+      "axis": "axis_1_param_type",
+      "target_modules": [
+        "src/click/types.py",
+        "src/click/__init__.py"
+      ],
+      "public_symbols": [
+        "DurationParamType",
+        "DURATION"
+      ]
+    },
+    {
+      "task_slug": "option-constraint-rules",
+      "axis": "axis_2_option_constraints",
+      "target_modules": [
+        "src/click/core.py"
+      ],
+      "public_symbols": [
+        "Option.conflicts_with",
+        "Option.requires_options",
+        "Command.validate_option_constraints"
+      ]
+    },
+    {
+      "task_slug": "group-command-aliases",
+      "axis": "axis_3_dispatch_lifecycle",
+      "target_modules": [
+        "src/click/core.py"
+      ],
+      "public_symbols": [
+        "Group.add_command_alias",
+        "Group.resolve_alias",
+        "Group.get_command_aliases"
+      ]
+    },
+    {
+      "task_slug": "command-json-schema-export",
+      "axis": "axis_4_introspection_formatting",
+      "target_modules": [
+        "src/click/formatting.py",
+        "src/click/core.py",
+        "src/click/__init__.py"
+      ],
+      "public_symbols": [
+        "export_command_schema",
+        "Command.export_schema"
+      ]
+    },
+    {
+      "task_slug": "context-parameter-provenance",
+      "axis": "axis_5_context_error_recovery",
+      "target_modules": [
+        "src/click/core.py",
+        "src/click/exceptions.py"
+      ],
+      "public_symbols": [
+        "Context.parameter_provenance",
+        "Context.explicit_params",
+        "ClickException.to_diagnostic_dict"
+      ]
+    }
+  ]
+}

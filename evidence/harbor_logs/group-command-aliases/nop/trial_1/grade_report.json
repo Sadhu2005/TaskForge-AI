@@ -1,0 +1,30 @@
+{
+  "reward": 0.0,
+  "regression_ok": true,
+  "pass_to_pass": {
+    "requested": 12,
+    "exit_code": 0,
+    "duration_sec": 2.981,
+    "stats": {
+      "tests": 1233,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "passed": 1231
+    },
+    "output_tail": "........................................................................ [  5%]\n........................................................................ [ 11%]\n........................................................................ [ 17%]\n........................x............................................... [ 23%]\n........................................................................ [ 29%]\n........................................................................ [ 35%]\n........................................................................ [ 40%]\n........................................................................ [ 46%]\n........................................................................ [ 52%]\n........................................................................ [ 58%]\n........................................................................ [ 64%]\n........................................................................ [ 70%]\n........................................................................ [ 75%]\n........................................................................ [ 81%]\n........................................................................ [ 87%]\n........................................................................ [ 93%]\n.....................................................................s.. [ 99%]\n.........                                                                [100%]\n---------- generated xml file: /logs/verifier/pass_to_pass_junit.xml -----------\n1231 passed, 1 skipped, 1 xfailed in 2.48s"
+  },
+  "fail_to_pass": {
+    "requested": 4,
+    "exit_code": 1,
+    "duration_sec": 0.471,
+    "stats": {
+      "tests": 4,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0
+    },
+    "output_tail": "st_group_help_displays_aliases_and_suggestions_include_aliases.<locals>.deploy at 0x719c0231c4a0>\n\n    def decorator(f: _AnyCallable) -> CmdType:\n        if isinstance(f, Command):\n            raise TypeError(\"Attempted to convert a callback into a command twice.\")\n    \n        attr_params = attrs.pop(\"params\", None)\n        params = attr_params if attr_params is not None else []\n    \n        try:\n            decorator_params = f.__click_params__  # type: ignore\n        except AttributeError:\n            pass\n        else:\n            del f.__click_params__  # type: ignore\n            params.extend(reversed(decorator_params))\n    \n        if attrs.get(\"help\") is None:\n            attrs[\"help\"] = f.__doc__\n    \n        if t.TYPE_CHECKING:\n            assert cls is not None\n            assert not callable(name)\n    \n        if name is not None:\n            cmd_name = name\n        else:\n            cmd_name = f.__name__.lower().replace(\"_\", \"-\")\n            cmd_left, sep, suffix = cmd_name.rpartition(\"-\")\n    \n            if sep and suffix in {\"command\", \"cmd\", \"group\", \"grp\"}:\n                cmd_name = cmd_left\n    \n>       cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: Command.__init__() got an unexpected keyword argument 'aliases'\n\nsrc/click/decorators.py:248: TypeError\n---------- generated xml file: /logs/verifier/fail_to_pass_junit.xml -----------\n=========================== short test summary info ============================\nFAILED tests/test_group_command_aliases.py::test_group_command_decorator_aliases_dispatch_and_canonical_info_name\nFAILED tests/test_group_command_aliases.py::test_group_add_command_and_nested_group_aliases\nFAILED tests/test_group_command_aliases.py::test_group_alias_validation_rejects_invalid_and_conflicting_aliases\nFAILED tests/test_group_command_aliases.py::test_group_help_displays_aliases_and_suggestions_include_aliases\n4 failed in 0.23s"
+  }
+}

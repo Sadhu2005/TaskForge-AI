@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/option-constraint-rules"
+version = "1.0.0"
+description = "Add opt-in conflicts_with and requires_options attributes on click.Option validated via Command.validate_option_constraints using ParameterSource."
+keywords = ["python", "click", "options", "constraints", "validation"]
+
+[[task.authors]]
+name = "TaskForge-AI"
+
+[metadata]
+repository = "pallets/click"
+repository_url = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+release_tag = "8.5.1"
+license = "BSD-3-Clause"
+variation_axis = "axis_2_option_constraints"
+feature = "Add opt-in conflicts_with and requires_options attributes on click.Option validated via Command.validate_option_constraints using ParameterSource."
+difficulty = "medium"
+category = "feature-development"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+workdir = "/repo"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

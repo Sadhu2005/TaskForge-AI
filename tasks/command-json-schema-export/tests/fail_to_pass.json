@@ -1,0 +1,5 @@
+[
+  "tests/test_command_json_schema_export.py::test_export_command_schema_single_command_and_json_roundtrip",
+  "tests/test_command_json_schema_export.py::test_export_command_schema_include_hidden_and_callable_default_sanitization",
+  "tests/test_command_json_schema_export.py::test_export_command_schema_group_recursive_and_hidden_subcommands"
+]

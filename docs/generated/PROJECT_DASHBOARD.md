@@ -1,13 +1,13 @@
 # TaskForge-AI Governance Dashboard
 
-Generated: 2026-12-05T05:06:06.815Z
+Generated: 2026-12-05T05:35:28.949Z
 Project: TaskForge-AI v1.1.0
 Integrator: cursor-agent
 
 ## Summary
 
-- done: 16
-- todo: 2
+- done: 17
+- todo: 1
 
 ## Work Items
 
@@ -29,6 +29,6 @@ Integrator: cursor-agent
 | WI-014 | 5-axis feature ideator, diversity gate, and spec generator | build | p0 | medium | done | — | yes |
 | WI-015 | Git-worktree manager, solution synthesizer, test generator, and package builder | build | p0 | medium | done | — | yes |
 | WI-016 | 5-gate Harbor validator, AST mutation tester, evidence compiler, orchestrator & CLI | build | p0 | medium | done | — | yes |
-| WI-017 | Generate and 5-gate validate all 5 pallets/click task packages | verify | p0 | high | todo | — | no |
+| WI-017 | Generate and 5-gate validate all 5 pallets/click task packages | verify | p0 | high | done | — | no |
 | WI-018 | Deliverables D1-D5 compilation, pre-mortem audit, and release | ship | p0 | medium | todo | — | no |
 

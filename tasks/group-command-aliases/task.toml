@@ -1,0 +1,43 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/group-command-aliases"
+version = "1.0.0"
+description = "Add opt-in subcommand alias registration, resolution, and help display to click.Group via add_command(aliases=...), add_command_alias, resolve_alias, and get_command_aliases."
+keywords = ["python", "click", "group", "aliases", "dispatch"]
+
+[[task.authors]]
+name = "TaskForge-AI"
+
+[metadata]
+repository = "pallets/click"
+repository_url = "https://github.com/pallets/click.git"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+release_tag = "8.5.1"
+license = "BSD-3-Clause"
+variation_axis = "axis_3_dispatch_lifecycle"
+feature = "Add opt-in subcommand alias registration, resolution, and help display to click.Group via add_command(aliases=...), add_command_alias, resolve_alias, and get_command_aliases."
+difficulty = "medium"
+category = "feature-development"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+workdir = "/repo"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

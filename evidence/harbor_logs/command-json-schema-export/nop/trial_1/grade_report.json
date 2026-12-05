@@ -1,0 +1,30 @@
+{
+  "reward": 0.0,
+  "regression_ok": true,
+  "pass_to_pass": {
+    "requested": 12,
+    "exit_code": 0,
+    "duration_sec": 2.998,
+    "stats": {
+      "tests": 1233,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "passed": 1231
+    },
+    "output_tail": "........................................................................ [  5%]\n........................................................................ [ 11%]\n........................................................................ [ 17%]\n........................x............................................... [ 23%]\n........................................................................ [ 29%]\n........................................................................ [ 35%]\n........................................................................ [ 40%]\n........................................................................ [ 46%]\n........................................................................ [ 52%]\n........................................................................ [ 58%]\n........................................................................ [ 64%]\n........................................................................ [ 70%]\n........................................................................ [ 75%]\n........................................................................ [ 81%]\n........................................................................ [ 87%]\n........................................................................ [ 93%]\n.....................................................................s.. [ 99%]\n.........                                                                [100%]\n---------- generated xml file: /logs/verifier/pass_to_pass_junit.xml -----------\n1231 passed, 1 skipped, 1 xfailed in 2.45s"
+  },
+  "fail_to_pass": {
+    "requested": 3,
+    "exit_code": 1,
+    "duration_sec": 0.305,
+    "stats": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0
+    },
+    "output_tail": "eError(name)\nE       AttributeError: export_command_schema\n\nsrc/click/__init__.py:144: AttributeError\n_ test_export_command_schema_include_hidden_and_callable_default_sanitization __\n\n    def test_export_command_schema_include_hidden_and_callable_default_sanitization() -> None:\n        @click.command()\n        @click.option(\"--token\", hidden=True, default=lambda: \"generated\", envvar=[\"TOK_A\", \"TOK_B\"])\n        @click.option(\"--obj\", default=object())\n        def auth(token: str, obj: object) -> None:\n            pass\n    \n>       hidden_schema = auth.export_schema(include_hidden=True, prog_name=\"custom-auth\")\n                        ^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'Command' object has no attribute 'export_schema'\n\ntests/test_command_json_schema_export.py:50: AttributeError\n______ test_export_command_schema_group_recursive_and_hidden_subcommands _______\n\n    def test_export_command_schema_group_recursive_and_hidden_subcommands() -> None:\n        @click.group(chain=True)\n        def root() -> None:\n            \"\"\"Root CLI.\"\"\"\n    \n        @root.command()\n        def alpha() -> None:\n            \"\"\"Alpha command.\"\"\"\n    \n        @root.command(hidden=True)\n        def internal() -> None:\n            \"\"\"Hidden internal command.\"\"\"\n    \n>       visible = root.export_schema()\n                  ^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'Group' object has no attribute 'export_schema'\n\ntests/test_command_json_schema_export.py:75: AttributeError\n---------- generated xml file: /logs/verifier/fail_to_pass_junit.xml -----------\n=========================== short test summary info ============================\nFAILED tests/test_command_json_schema_export.py::test_export_command_schema_single_command_and_json_roundtrip\nFAILED tests/test_command_json_schema_export.py::test_export_command_schema_include_hidden_and_callable_default_sanitization\nFAILED tests/test_command_json_schema_export.py::test_export_command_schema_group_recursive_and_hidden_subcommands\n3 failed in 0.07s"
+  }
+}

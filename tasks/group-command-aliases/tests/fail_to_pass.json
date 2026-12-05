@@ -1,0 +1,6 @@
+[
+  "tests/test_group_command_aliases.py::test_group_command_decorator_aliases_dispatch_and_canonical_info_name",
+  "tests/test_group_command_aliases.py::test_group_add_command_and_nested_group_aliases",
+  "tests/test_group_command_aliases.py::test_group_alias_validation_rejects_invalid_and_conflicting_aliases",
+  "tests/test_group_command_aliases.py::test_group_help_displays_aliases_and_suggestions_include_aliases"
+]

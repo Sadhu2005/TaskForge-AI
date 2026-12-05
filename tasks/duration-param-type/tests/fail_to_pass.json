@@ -1,0 +1,7 @@
+[
+  "tests/test_duration_param_type.py::test_duration_single_and_compound_units",
+  "tests/test_duration_param_type.py::test_duration_timedelta_passthrough_and_allow_zero",
+  "tests/test_duration_param_type.py::test_duration_min_max_bounds_and_constructor_validation",
+  "tests/test_duration_param_type.py::test_duration_rejects_malformed_duplicates_and_negative_values",
+  "tests/test_duration_param_type.py::test_duration_metavar_info_dict_and_cli_runner"
+]

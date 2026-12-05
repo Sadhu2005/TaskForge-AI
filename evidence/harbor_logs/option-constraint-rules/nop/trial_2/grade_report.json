@@ -1,0 +1,30 @@
+{
+  "reward": 0.0,
+  "regression_ok": true,
+  "pass_to_pass": {
+    "requested": 12,
+    "exit_code": 0,
+    "duration_sec": 3.006,
+    "stats": {
+      "tests": 1233,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "passed": 1231
+    },
+    "output_tail": "........................................................................ [  5%]\n........................................................................ [ 11%]\n........................................................................ [ 17%]\n........................x............................................... [ 23%]\n........................................................................ [ 29%]\n........................................................................ [ 35%]\n........................................................................ [ 40%]\n........................................................................ [ 46%]\n........................................................................ [ 52%]\n........................................................................ [ 58%]\n........................................................................ [ 64%]\n........................................................................ [ 70%]\n........................................................................ [ 75%]\n........................................................................ [ 81%]\n........................................................................ [ 87%]\n........................................................................ [ 93%]\n.....................................................................s.. [ 99%]\n.........                                                                [100%]\n---------- generated xml file: /logs/verifier/pass_to_pass_junit.xml -----------\n1231 passed, 1 skipped, 1 xfailed in 2.47s"
+  },
+  "fail_to_pass": {
+    "requested": 5,
+    "exit_code": 1,
+    "duration_sec": 0.568,
+    "stats": {
+      "tests": 5,
+      "failures": 5,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0
+    },
+    "output_tail": "e, hide_input = False\nis_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False\nallow_from_autoenv = True, type = None, help = None, hidden = False\nshow_choices = True, show_envvar = False, deprecated = False\nattrs = {'conflicts_with': ['b']}\n\n    def __init__(\n        self,\n        param_decls: cabc.Sequence[str] | None = None,\n        show_default: bool | str | None = None,\n        prompt: bool | str = False,\n        confirmation_prompt: bool | str = False,\n        prompt_required: bool = True,\n        hide_input: bool = False,\n        is_flag: bool | None = None,\n        flag_value: t.Any = UNSET,\n        multiple: bool = False,\n        count: bool = False,\n        allow_from_autoenv: bool = True,\n        type: types.ParamType[t.Any] | t.Any | None = None,\n        help: str | None = None,\n        hidden: bool = False,\n        show_choices: bool = True,\n        show_envvar: bool = False,\n        deprecated: bool | str = False,\n        **attrs: t.Any,\n    ) -> None:\n>       super().__init__(\n            param_decls,\n            type=type,\n            multiple=multiple,\n            deprecated=deprecated,\n            help=help,\n            **attrs,\n        )\nE       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with'\n\nsrc/click/core.py:3004: TypeError\n---------- generated xml file: /logs/verifier/fail_to_pass_junit.xml -----------\n=========================== short test summary info ============================\nFAILED tests/test_option_constraint_rules.py::test_conflicts_with_rejects_both_explicit_but_allows_default\nFAILED tests/test_option_constraint_rules.py::test_requires_options_enforces_explicit_companion_not_default\nFAILED tests/test_option_constraint_rules.py::test_constraint_constructor_validation_and_info_dict\nFAILED tests/test_option_constraint_rules.py::test_unknown_target_option_raises_value_error\nFAILED tests/test_option_constraint_rules.py::test_resilient_parsing_skips_constraint_errors\n5 failed in 0.31s"
+  }
+}
