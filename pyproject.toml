@@ -27,6 +27,7 @@ taskforge = "backend.cli:main"
 include = ["backend*"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["testing"]
 python_files = ["test_*.py"]
 markers = [
