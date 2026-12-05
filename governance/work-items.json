@@ -20,9 +20,22 @@
       "auto_start": false,
       "depends_on": [],
       "scope": {
-        "write_globs": ["backend/**", "documentation/**", "testing/**", "agents/**", "requirements.txt", "package.json", "README.md", "AGENTS.md", "CLAUDE.md"]
+        "write_globs": [
+          "backend/**",
+          "documentation/**",
+          "testing/**",
+          "agents/**",
+          "requirements.txt",
+          "package.json",
+          "README.md",
+          "AGENTS.md",
+          "CLAUDE.md"
+        ]
       },
-      "acceptance": ["Core directories exist", "AGENTS.md and CLAUDE.md reference governance"],
+      "acceptance": [
+        "Core directories exist",
+        "AGENTS.md and CLAUDE.md reference governance"
+      ],
       "next_action": "None - completed"
     },
     {
@@ -38,9 +51,17 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-001"],
-      "scope": { "write_globs": ["agents/skills/**"] },
-      "acceptance": ["SKILLS_INDEX.md accurately documents active skills without false claims about gitignored .agent-skills/"],
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "agents/skills/**"
+        ]
+      },
+      "acceptance": [
+        "SKILLS_INDEX.md accurately documents active skills without false claims about gitignored .agent-skills/"
+      ],
       "next_action": "None - completed"
     },
     {
@@ -56,9 +77,18 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-001"],
-      "scope": { "write_globs": ["agents/governance/**"] },
-      "acceptance": ["All 4 governance rule files aligned", "600-line limit and LF rules documented"],
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "agents/governance/**"
+        ]
+      },
+      "acceptance": [
+        "All 4 governance rule files aligned",
+        "600-line limit and LF rules documented"
+      ],
       "next_action": "None - completed"
     },
     {
@@ -74,9 +104,19 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-001"],
-      "scope": { "write_globs": ["documentation/architecture/API_VERSIONING.md", "package.json"] },
-      "acceptance": ["Unused React/FastAPI stubs removed", "API_VERSIONING.md preserved for future HTTP APIs"],
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "documentation/architecture/API_VERSIONING.md",
+          "package.json"
+        ]
+      },
+      "acceptance": [
+        "Unused React/FastAPI stubs removed",
+        "API_VERSIONING.md preserved for future HTTP APIs"
+      ],
       "next_action": "None - completed"
     },
     {
@@ -92,9 +132,18 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-001"],
-      "scope": { "write_globs": ["testing/**"] },
-      "acceptance": ["All 7 test directories exist", "testing/README.md documents test pyramid"],
+      "depends_on": [
+        "WI-001"
+      ],
+      "scope": {
+        "write_globs": [
+          "testing/**"
+        ]
+      },
+      "acceptance": [
+        "All 7 test directories exist",
+        "testing/README.md documents test pyramid"
+      ],
       "next_action": "None - completed"
     },
     {
@@ -110,9 +159,22 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-001", "WI-003"],
-      "scope": { "write_globs": [".github/workflows/**", "package.json", ".gitattributes", ".gitignore"] },
-      "acceptance": ["governance.yml runs without lockfile errors", "ci.yml runs Python 3.12 pytest and 600-line check"],
+      "depends_on": [
+        "WI-001",
+        "WI-003"
+      ],
+      "scope": {
+        "write_globs": [
+          ".github/workflows/**",
+          "package.json",
+          ".gitattributes",
+          ".gitignore"
+        ]
+      },
+      "acceptance": [
+        "governance.yml runs without lockfile errors",
+        "ci.yml runs Python 3.12 pytest and 600-line check"
+      ],
       "next_action": "None - completed",
       "resolved_at": "2026-12-05T04:40:00Z",
       "resolution_evidence": "CI workflows updated for Node 22 + Python 3.12 + chore/* trigger; package.json trimmed to zero external deps"
@@ -130,9 +192,20 @@
       "approval": "manual",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-006"],
-      "scope": { "write_globs": ["scripts/governance/**", "governance/work-items.json"] },
-      "acceptance": ["workboard.mjs + workboard-lib.mjs under 350 lines each", "Multiline dashboard renders cleanly", "work-items.schema.json created"],
+      "depends_on": [
+        "WI-006"
+      ],
+      "scope": {
+        "write_globs": [
+          "scripts/governance/**",
+          "governance/work-items.json"
+        ]
+      },
+      "acceptance": [
+        "workboard.mjs + workboard-lib.mjs under 350 lines each",
+        "Multiline dashboard renders cleanly",
+        "work-items.schema.json created"
+      ],
       "next_action": "None - completed",
       "resolved_at": "2026-12-05T04:40:00Z",
       "resolution_evidence": "npm run test:governance: 11/11 tests passed across 3 suites including workboard CLI/lib tests"
@@ -150,9 +223,19 @@
       "approval": "manual",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-007"],
-      "scope": { "write_globs": [".cursor/hooks/**", ".cursor/hooks.json"] },
-      "acceptance": ["All 6 hooks wired cleanly", "Persisted loop_limit=3 verified by tests"],
+      "depends_on": [
+        "WI-007"
+      ],
+      "scope": {
+        "write_globs": [
+          ".cursor/hooks/**",
+          ".cursor/hooks.json"
+        ]
+      },
+      "acceptance": [
+        "All 6 hooks wired cleanly",
+        "Persisted loop_limit=3 verified by tests"
+      ],
       "next_action": "None - completed",
       "resolved_at": "2026-12-05T04:40:00Z",
       "resolution_evidence": "tests/governance/test-hooks.mjs: 3/3 tests passed verifying sessionStart, afterFileEdit, stop loop limit, and subagent hooks"
@@ -170,9 +253,22 @@
       "approval": "manual",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-007", "WI-008"],
-      "scope": { "write_globs": [".cursor/rules/**", "AGENTS.md", "CLAUDE.md", "documentation/**"] },
-      "acceptance": ["alwaysApply rule aligned with CLI-first + LF + TDD", "Core architecture docs properly ordered"],
+      "depends_on": [
+        "WI-007",
+        "WI-008"
+      ],
+      "scope": {
+        "write_globs": [
+          ".cursor/rules/**",
+          "AGENTS.md",
+          "CLAUDE.md",
+          "documentation/**"
+        ]
+      },
+      "acceptance": [
+        "alwaysApply rule aligned with CLI-first + LF + TDD",
+        "Core architecture docs properly ordered"
+      ],
       "next_action": "None - completed",
       "resolved_at": "2026-12-05T04:40:00Z",
       "resolution_evidence": "All governance rules and core architecture docs updated and verified"
@@ -190,9 +286,20 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": ["WI-007", "WI-008"],
-      "scope": { "write_globs": ["scripts/governance/validate-agent-governance.mjs", "tests/governance/**"] },
-      "acceptance": ["npm run test:governance runs real assertions", "npm run check:governance exits 0"],
+      "depends_on": [
+        "WI-007",
+        "WI-008"
+      ],
+      "scope": {
+        "write_globs": [
+          "scripts/governance/validate-agent-governance.mjs",
+          "tests/governance/**"
+        ]
+      },
+      "acceptance": [
+        "npm run test:governance runs real assertions",
+        "npm run check:governance exits 0"
+      ],
       "next_action": "None - completed",
       "resolved_at": "2026-12-05T04:40:00Z",
       "resolution_evidence": "npm run test:governance passed 11/11 tests; npm run check:governance passed with 0 errors and 0 warnings"
@@ -208,12 +315,27 @@
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
-      "status": "todo",
+      "status": "done",
       "auto_start": true,
-      "depends_on": ["WI-010"],
-      "scope": { "write_globs": ["TEMPLATES/**", "documentation/architecture/RESEARCH.md", "documentation/architecture/REPO_ANALYSIS.md", "documentation/harbor/HARBOR_VALIDATION.md"] },
-      "acceptance": ["pallets/click base_commit verified 100% pytest pass in python:3.12-slim Docker", "All TEMPLATES/ match Harbor 0.25.0 with LF line endings", "1 pilot task passes nop=0.0 and oracle=1.0"],
-      "next_action": "Run harbor tasks schema/init and verify pallets/click baseline in Docker"
+      "depends_on": [
+        "WI-010"
+      ],
+      "scope": {
+        "write_globs": [
+          "TEMPLATES/**",
+          "documentation/architecture/RESEARCH.md",
+          "documentation/architecture/REPO_ANALYSIS.md",
+          "documentation/harbor/HARBOR_VALIDATION.md"
+        ]
+      },
+      "acceptance": [
+        "pallets/click base_commit verified 100% pytest pass in python:3.12-slim Docker",
+        "All TEMPLATES/ match Harbor 0.25.0 with LF line endings",
+        "1 pilot task passes nop=0.0 and oracle=1.0"
+      ],
+      "next_action": "Run harbor tasks schema/init and verify pallets/click baseline in Docker",
+      "resolved_at": "2026-12-05T04:51:56.065Z",
+      "resolution_evidence": "Harbor 0.25.0 templates & Click 8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1) locked. Pilot Docker validation passed: harbor.models.task.task.Task valid, nop=0.0 (785/785 pass_to_pass, 0/2 fail_to_pass, 48s), oracle=1.0 (785/785 pass_to_pass, 2/2 fail_to_pass, 16s). npm run check:governance 0 errors, test:governance 11/11."
     },
     {
       "id": "WI-012",
@@ -228,9 +350,25 @@
       "approval": "auto",
       "status": "todo",
       "auto_start": true,
-      "depends_on": ["WI-011"],
-      "scope": { "write_globs": ["pyproject.toml", "requirements.txt", "backend/core/fs_utils.py", "backend/core/models.py", "backend/core/config.py", "backend/services/**", "testing/unit/**", "testing/backend-unit/**"] },
-      "acceptance": ["All unit & backend-unit tests pass", "All files under 600 lines"],
+      "depends_on": [
+        "WI-011"
+      ],
+      "scope": {
+        "write_globs": [
+          "pyproject.toml",
+          "requirements.txt",
+          "backend/core/fs_utils.py",
+          "backend/core/models.py",
+          "backend/core/config.py",
+          "backend/services/**",
+          "testing/unit/**",
+          "testing/backend-unit/**"
+        ]
+      },
+      "acceptance": [
+        "All unit & backend-unit tests pass",
+        "All files under 600 lines"
+      ],
       "next_action": "Implement pyproject.toml, fs_utils, models, config, llm_cache, llm_client via TDD"
     },
     {
@@ -246,9 +384,21 @@
       "approval": "auto",
       "status": "todo",
       "auto_start": true,
-      "depends_on": ["WI-012"],
-      "scope": { "write_globs": ["backend/core/adapters/**", "backend/core/ast_mapper.py", "backend/core/repo_ingest.py", "testing/backend-unit/**"] },
-      "acceptance": ["ClickPythonAdapter clones/checks out cleanly and discovers pytest node IDs", "AST mapper indexes public symbols"],
+      "depends_on": [
+        "WI-012"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/core/adapters/**",
+          "backend/core/ast_mapper.py",
+          "backend/core/repo_ingest.py",
+          "testing/backend-unit/**"
+        ]
+      },
+      "acceptance": [
+        "ClickPythonAdapter clones/checks out cleanly and discovers pytest node IDs",
+        "AST mapper indexes public symbols"
+      ],
       "next_action": "Build RepoAdapter, ClickPythonAdapter, ast_mapper, and repo_ingest via TDD"
     },
     {
@@ -264,9 +414,21 @@
       "approval": "auto",
       "status": "todo",
       "auto_start": true,
-      "depends_on": ["WI-013"],
-      "scope": { "write_globs": ["backend/core/diversity_gate.py", "backend/core/feature_ideator.py", "backend/core/spec_generator.py", "testing/backend-unit/**"] },
-      "acceptance": ["5-axis diversity and upstream novelty guard tested", "Anti-leakage linter rejects solution references"],
+      "depends_on": [
+        "WI-013"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/core/diversity_gate.py",
+          "backend/core/feature_ideator.py",
+          "backend/core/spec_generator.py",
+          "testing/backend-unit/**"
+        ]
+      },
+      "acceptance": [
+        "5-axis diversity and upstream novelty guard tested",
+        "Anti-leakage linter rejects solution references"
+      ],
       "next_action": "Implement diversity_gate, feature_ideator, and spec_generator via TDD"
     },
     {
@@ -282,9 +444,23 @@
       "approval": "auto",
       "status": "todo",
       "auto_start": true,
-      "depends_on": ["WI-014"],
-      "scope": { "write_globs": ["backend/core/worktree_manager.py", "backend/core/solution_synthesizer.py", "backend/core/test_generator.py", "backend/core/package_builder.py", "testing/backend-unit/**", "testing/integration/**"] },
-      "acceptance": ["Clean git diff extraction verified with git apply --check", "Generated packages validate against Harbor TaskConfig"],
+      "depends_on": [
+        "WI-014"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/core/worktree_manager.py",
+          "backend/core/solution_synthesizer.py",
+          "backend/core/test_generator.py",
+          "backend/core/package_builder.py",
+          "testing/backend-unit/**",
+          "testing/integration/**"
+        ]
+      },
+      "acceptance": [
+        "Clean git diff extraction verified with git apply --check",
+        "Generated packages validate against Harbor TaskConfig"
+      ],
       "next_action": "Implement worktree_manager, solution_synthesizer, test_generator, package_builder via TDD"
     },
     {
@@ -300,9 +476,23 @@
       "approval": "auto",
       "status": "todo",
       "auto_start": true,
-      "depends_on": ["WI-015"],
-      "scope": { "write_globs": ["backend/core/harbor_validator.py", "backend/core/mutation_tester.py", "backend/core/evidence_compiler.py", "backend/core/orchestrator.py", "backend/cli.py", "testing/**"] },
-      "acceptance": ["All 6 pytest pyramid suites replaced with real tests and pass 100%", "CLI taskforge supports ingest/ideate/generate/validate/mutate/report/run-all"],
+      "depends_on": [
+        "WI-015"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/core/harbor_validator.py",
+          "backend/core/mutation_tester.py",
+          "backend/core/evidence_compiler.py",
+          "backend/core/orchestrator.py",
+          "backend/cli.py",
+          "testing/**"
+        ]
+      },
+      "acceptance": [
+        "All 6 pytest pyramid suites replaced with real tests and pass 100%",
+        "CLI taskforge supports ingest/ideate/generate/validate/mutate/report/run-all"
+      ],
       "next_action": "Implement validator, mutation tester, evidence compiler, orchestrator, CLI, and full test pyramid"
     },
     {
@@ -318,9 +508,20 @@
       "approval": "manual",
       "status": "todo",
       "auto_start": false,
-      "depends_on": ["WI-016"],
-      "scope": { "write_globs": ["tasks/**", "evidence/**"] },
-      "acceptance": ["All 5 tasks pass harbor run nop=0.0 and oracle=1.0", "AST mutation kill rate >= 80% per task", "Deterministic --replay verified"],
+      "depends_on": [
+        "WI-016"
+      ],
+      "scope": {
+        "write_globs": [
+          "tasks/**",
+          "evidence/**"
+        ]
+      },
+      "acceptance": [
+        "All 5 tasks pass harbor run nop=0.0 and oracle=1.0",
+        "AST mutation kill rate >= 80% per task",
+        "Deterministic --replay verified"
+      ],
       "next_action": "Run automated pipeline to generate and 5-gate validate 5 Click task packages"
     },
     {
@@ -336,9 +537,22 @@
       "approval": "auto",
       "status": "todo",
       "auto_start": false,
-      "depends_on": ["WI-017"],
-      "scope": { "write_globs": ["README.md", "documentation/**", "evidence/**", "docs/**"] },
-      "acceptance": ["D1-D5 complete", "R1-R14 and Edge-Case A-F checklists passed", "All tests and governance checks green"],
+      "depends_on": [
+        "WI-017"
+      ],
+      "scope": {
+        "write_globs": [
+          "README.md",
+          "documentation/**",
+          "evidence/**",
+          "docs/**"
+        ]
+      },
+      "acceptance": [
+        "D1-D5 complete",
+        "R1-R14 and Edge-Case A-F checklists passed",
+        "All tests and governance checks green"
+      ],
       "next_action": "Compile deliverables and perform final submission QA"
     }
   ]

@@ -1,13 +1,13 @@
 # TaskForge-AI Governance Dashboard
 
-Generated: 2026-12-05T04:43:57.960Z
+Generated: 2026-12-05T04:51:56.136Z
 Project: TaskForge-AI v1.1.0
 Integrator: cursor-agent
 
 ## Summary
 
-- done: 10
-- todo: 8
+- done: 11
+- todo: 7
 
 ## Work Items
 
@@ -23,7 +23,7 @@ Integrator: cursor-agent
 | WI-008 | Cursor hooks for agent governance (bug-fixed) | define | p1 | high | done | — | no |
 | WI-009 | Governance execution rule and doc repairs | define | p0 | high | done | — | no |
 | WI-010 | Governance validator and genuine node:test unit tests | define | p1 | medium | done | — | no |
-| WI-011 | Harbor 0.25.0 contract verification & pallets/click base_commit lock | plan | p0 | medium | todo | — | yes |
+| WI-011 | Harbor 0.25.0 contract verification & pallets/click base_commit lock | plan | p0 | medium | done | — | yes |
 | WI-012 | Core foundation: pyproject.toml, fs_utils, models, config, LLM client & cache | build | p0 | medium | todo | — | yes |
 | WI-013 | RepoAdapter layer, AST mapper, and repo_ingest module | build | p0 | medium | todo | — | yes |
 | WI-014 | 5-axis feature ideator, diversity gate, and spec generator | build | p0 | medium | todo | — | yes |
@@ -34,5 +34,5 @@ Integrator: cursor-agent
 
 ## Next Auto-Start Items (safe to claim)
 
-- WI-011: Harbor 0.25.0 contract verification & pallets/click base_commit lock (p0, medium)
+- WI-012: Core foundation: pyproject.toml, fs_utils, models, config, LLM client & cache (p0, medium)
 

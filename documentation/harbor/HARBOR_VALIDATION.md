@@ -1,96 +1,44 @@
-# Innodata AI Hackathon — Harbor Validation Guide
+# Innodata AI Hackathon — Harbor 0.25.0 Validation Guide
 
-> **Purpose:** Harbor 0.25.x validation matrix, commands, expected rewards, and troubleshooting.  
-> **Framework:** Harbor == 0.25.x (`pip install "harbor==0.25.*"`)
-
----
-
-## 1. Validation Matrix (Two Standard Passes)
-
-Harbor evaluates each task package inside an isolated Docker container by executing two passes:
-
-| Pass | Command | Applies solution? | Expected reward | Expected outcome |
-|------|---------|-------------------|-----------------|------------------|
-| **Baseline (nop)** | `harbor run -p <task_dir> -a nop -k 1 -o <out_dir> --no-delete -y` | No | **0.0** | Repo untouched; feature tests fail; existing regression tests pass |
-| **Oracle (oracle)** | `harbor run -p <task_dir> -a oracle -k 1 -o <out_dir> --no-delete -y` | Yes | **1.0** | Reference patch applied; all feature + regression tests pass |
-
-- `<task_dir>` = path to the task package folder
-- `<out_dir>` = output directory for logs/artifacts (`--no-delete -y` keeps them)
+> **Purpose:** Verified Harbor `0.25.0` validation matrix, commands, reward calculation, and troubleshooting.
+> **Framework:** Harbor `0.25.0` (`pip install "harbor==0.25.*"`, Python >= 3.12, Docker Linux engine)
 
 ---
 
-## 2. Reward Computation Rules
+## 1. Two-Pass Validation Matrix
 
-| Condition | Reward |
-|-----------|--------|
-| Any regression test (pass_to_pass) fails | **0.0** |
-| All feature tests (fail_to_pass) pass | **1.0** |
-| Otherwise | Share of passing feature tests (0.0 – 1.0) |
-| Environmental crash (build/run failure) | **null** |
+| Pass | Exact Command | Applies `solution/solve.sh`? | Expected Reward | Meaning |
+|------|---------------|------------------------------|-----------------|---------|
+| **Baseline (`nop`)** | `harbor run -p <task_dir> -a nop -e docker -k 1 -o <out_dir> --no-delete -y` | No | **`0.0`** | Baseline `base_commit` untouched; all `pass_to_pass` pass, `fail_to_pass` fail |
+| **Oracle (`oracle`)** | `harbor run -p <task_dir> -a oracle -e docker -k 1 -o <out_dir> --no-delete -y` | Yes | **`1.0`** | `solve.sh` applies `patch.diff`; all `fail_to_pass` and `pass_to_pass` pass |
 
----
-
-## 3. Step-by-Step Validation Procedure
-
-For each of the 5 tasks:
-
-```
-Step 1: Run baseline (nop) pass
-  harbor run -p tasks/task_1 -a nop -k 1 -o outputs/task_1/nop --no-delete -y
-  Expected: reward = 0.0
-
-Step 2: Run oracle pass
-  harbor run -p tasks/task_1 -a oracle -k 1 -o outputs/task_1/oracle --no-delete -y
-  Expected: reward = 1.0
-
-Step 3: Compare rewards
-  - nop must be 0.0 (if not, feature test may already pass at baseline → task invalid)
-  - oracle must be 1.0 (if not, patch/tests are broken → fix solution or tests)
-
-Step 4: Capture evidence
-  - Save logs from <out_dir>
-  - Record reward values
-  - Document any failures or environmental crashes
-```
+Additional quality gates run by TaskForge-AI:
+- **Static & Schema Check:** Harbor `0.25.0` `Task(task_dir)` / `TaskConfig` schema validation + LF line-ending check + `git apply --check`.
+- **Stability Gate:** Repeated runs (`-k 3` or 3 sequential fresh containers) confirming `0%` flakiness.
+- **AST Mutation Gate:** Diff-scoped Python AST mutants achieving `>= 80%` (target `100%`) kill rate against `fail_to_pass`.
 
 ---
 
-## 4. Expected Results per Task
+## 2. Strict Track 1 Reward Computation (`tests/grade.py`)
 
-| Task | Baseline (nop) | Oracle (oracle) | Status |
-|------|----------------|-----------------|--------|
-| Task 1 | 0.0 | 1.0 | ✅ Valid |
-| Task 2 | 0.0 | 1.0 | ✅ Valid |
-| Task 3 | 0.0 | 1.0 | ✅ Valid |
-| Task 4 | 0.0 | 1.0 | ✅ Valid |
-| Task 5 | 0.0 | 1.0 | ✅ Valid |
+`tests/test.sh` executes `/tests/grade.py`, which writes the scalar float to `/logs/verifier/reward.txt` and diagnostic details to `/logs/verifier/grade_report.json`:
 
-> All 5 tasks must pass both checks before submission.
-
----
-
-## 5. Troubleshooting Common Failures
-
-| Symptom | Likely Cause | Fix |
-|---------|--------------|-----|
-| Reward = null | Docker build crashed / container exited | Check Dockerfile; pin dependency versions; increase build timeout |
-| nop reward != 0.0 | fail_to_pass test already passes at baseline | Tighten the test so it genuinely requires the new feature |
-| oracle reward != 1.0 | Patch doesn't apply OR feature test still fails OR regression test broke | Run `git apply --check`; fix patch; exclude flaky regression tests |
-| Regression test fails at oracle | Solution broke existing behaviour | Narrow the patch; review pass_to_pass selection |
-| Tests need network/credentials | Out of scope (security rule R13) | Replace with mocks/fixtures |
-| Harbor version mismatch | `harbor --version` != 0.25.x | `pip install "harbor==0.25.*"`; verify before each run |
+| Condition | Reward in `/logs/verifier/reward.txt` |
+|-----------|---------------------------------------|
+| Any `pass_to_pass` regression test fails | **`0.0`** |
+| All `pass_to_pass` pass AND all `fail_to_pass` pass | **`1.0`** |
+| All `pass_to_pass` pass AND some `fail_to_pass` pass | `passed_f2p / total_f2p` |
+| Container build error / CRLF crash / missing reward file | **`null`** (environmental crash) |
 
 ---
 
-## 6. Validation Evidence Checklist
+## 3. Troubleshooting Verified Failure Modes
 
-For each task, collect:
-- [ ] `harbor run` command used (nop + oracle)
-- [ ] Full stdout/stderr logs from both passes
-- [ ] Reward values (nop = 0.0, oracle = 1.0)
-- [ ] Docker build log (if any failure)
-- [ ] Screenshots or text of passing/failing tests
-- [ ] Notes on any manual fixes applied
-- [ ] Mutation testing results (if performed)
-
-These feed into the **Validation Evidence** deliverable and support the **Validity & Validation Evidence** judging criterion.
+| Symptom | Root Cause | Fix |
+|---------|------------|-----|
+| `reward = null` with `/bin/bash^M` | Windows CRLF in `solve.sh` or `test.sh` | Enforce LF via `.gitattributes`, `fs_utils.py`, and `npm run check:governance` |
+| `24 failed` in `test_echo_via_pager` | Missing `less` binary in `python:3.12-slim` | Install `git less` in `environment/Dockerfile` |
+| `pip install harbor` fails with `No matching distribution` | Host Python < 3.12 | Use Python 3.12 `.venv` (`harbor==0.25.0` requires `>=3.12`) |
+| `task.toml` Pydantic error | Custom top-level tables (`[repository]`, `[license]`) | Put repo/commit/license fields under `[metadata]` and `schema_version = "1.4"` |
+| `nop` reward > `0.0` | Feature test already passes on baseline | Strengthen `fail_to_pass` test so every case requires the new behavior |
+| `oracle` reward < `1.0` | Patch hunk mismatch or regression break | Generate patch via isolated `git worktree` `git diff`; check `grade_report.json` |
