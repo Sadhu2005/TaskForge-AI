@@ -1,0 +1,11 @@
+{
+  "id": "fixture-oracle-trial",
+  "task_name": "taskforge/sample-click-task",
+  "verifier_result": {
+    "rewards": {
+      "reward": 1.0
+    }
+  },
+  "verifier_environment_mode": "shared",
+  "exception_info": null
+}

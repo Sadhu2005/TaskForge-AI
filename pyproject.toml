@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskforge-ai"
+version = "1.0.0"
+description = "Automated Harbor 0.25.x Coding Task Factory for Track 1"
+requires-python = ">=3.12"
+dependencies = [
+    "harbor==0.25.0",
+    "pydantic>=2.10,<3.0",
+    "openai>=1.50",
+    "python-dotenv>=1.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4",
+]
+
+[project.scripts]
+taskforge = "backend.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["testing"]
+python_files = ["test_*.py"]
+markers = [
+    "docker: tests that execute real Docker containers via Harbor (deselect with '-m \"not docker\"')",
+]

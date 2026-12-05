@@ -348,7 +348,7 @@
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
-      "status": "todo",
+      "status": "done",
       "auto_start": true,
       "depends_on": [
         "WI-011"
@@ -369,7 +369,9 @@
         "All unit & backend-unit tests pass",
         "All files under 600 lines"
       ],
-      "next_action": "Implement pyproject.toml, fs_utils, models, config, llm_cache, llm_client via TDD"
+      "next_action": "Implement pyproject.toml, fs_utils, models, config, llm_cache, llm_client via TDD",
+      "resolved_at": "2026-12-05T04:54:32.765Z",
+      "resolution_evidence": "WI-012 RED-GREEN TDD complete: pyproject.toml, requirements.txt, fs_utils, models, config, llm_cache, llm_client all implemented (<220 lines each); 16/16 pytest tests passing."
     },
     {
       "id": "WI-013",
@@ -382,7 +384,7 @@
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
-      "status": "todo",
+      "status": "done",
       "auto_start": true,
       "depends_on": [
         "WI-012"
@@ -399,7 +401,9 @@
         "ClickPythonAdapter clones/checks out cleanly and discovers pytest node IDs",
         "AST mapper indexes public symbols"
       ],
-      "next_action": "Build RepoAdapter, ClickPythonAdapter, ast_mapper, and repo_ingest via TDD"
+      "next_action": "Build RepoAdapter, ClickPythonAdapter, ast_mapper, and repo_ingest via TDD",
+      "resolved_at": "2026-12-05T04:55:59.805Z",
+      "resolution_evidence": "WI-013 RED-GREEN TDD complete: RepoAdapter ABC, ClickPythonAdapter, ZodAdapter, JsonCppAdapter, ast_mapper, repo_ingest implemented (<130 lines each); 6/6 pytest tests passing."
     },
     {
       "id": "WI-014",
@@ -412,7 +416,7 @@
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
-      "status": "todo",
+      "status": "done",
       "auto_start": true,
       "depends_on": [
         "WI-013"
@@ -429,7 +433,9 @@
         "5-axis diversity and upstream novelty guard tested",
         "Anti-leakage linter rejects solution references"
       ],
-      "next_action": "Implement diversity_gate, feature_ideator, and spec_generator via TDD"
+      "next_action": "Implement diversity_gate, feature_ideator, and spec_generator via TDD",
+      "resolved_at": "2026-12-05T04:57:19.553Z",
+      "resolution_evidence": "WI-014 RED-GREEN TDD complete: diversity_gate, feature_ideator, spec_generator implemented (<140 lines each); 6/6 pytest tests passing."
     },
     {
       "id": "WI-015",
@@ -442,7 +448,7 @@
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
-      "status": "todo",
+      "status": "done",
       "auto_start": true,
       "depends_on": [
         "WI-014"
@@ -461,7 +467,9 @@
         "Clean git diff extraction verified with git apply --check",
         "Generated packages validate against Harbor TaskConfig"
       ],
-      "next_action": "Implement worktree_manager, solution_synthesizer, test_generator, package_builder via TDD"
+      "next_action": "Implement worktree_manager, solution_synthesizer, test_generator, package_builder via TDD",
+      "resolved_at": "2026-12-05T04:59:27.173Z",
+      "resolution_evidence": "WI-015 RED-GREEN TDD complete: worktree_manager, solution_synthesizer, test_generator, package_builder implemented (<170 lines each); 6/6 pytest tests passing including real git worktree diff + Harbor 0.25.0 TaskConfig validation."
     },
     {
       "id": "WI-016",
@@ -474,7 +482,7 @@
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
-      "status": "todo",
+      "status": "done",
       "auto_start": true,
       "depends_on": [
         "WI-015"
@@ -493,7 +501,9 @@
         "All 6 pytest pyramid suites replaced with real tests and pass 100%",
         "CLI taskforge supports ingest/ideate/generate/validate/mutate/report/run-all"
       ],
-      "next_action": "Implement validator, mutation tester, evidence compiler, orchestrator, CLI, and full test pyramid"
+      "next_action": "Implement validator, mutation tester, evidence compiler, orchestrator, CLI, and full test pyramid",
+      "resolved_at": "2026-12-05T05:06:06.745Z",
+      "resolution_evidence": "WI-016 RED-GREEN TDD complete: harbor_validator, mutation_tester, evidence_compiler, orchestrator, cli, and full 6-tier pytest pyramid (50/50 passed, 0 failed, 0 warnings; all 58 code files <320 lines). npm run check:governance 0 errors, test:governance 11/11."
     },
     {
       "id": "WI-017",
