@@ -1,0 +1,5 @@
+[
+  "tests/test_context_parameter_provenance.py::test_context_parameter_provenance_and_explicit_params_sources",
+  "tests/test_context_parameter_provenance.py::test_context_parameter_provenance_include_unset_toggle",
+  "tests/test_context_parameter_provenance.py::test_exception_to_diagnostic_dict_for_base_and_subclasses"
+]

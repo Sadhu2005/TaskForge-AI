@@ -1,0 +1,132 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..f9debac 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,8 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import DURATION as DURATION
++from .types import DurationParamType as DurationParamType
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..43a8d1c 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -1426,9 +1428,100 @@ FLOAT: t.Final[FloatParamType] = FloatParamType()
+ #: also be selected by using ``bool`` as a type.
+ BOOL: t.Final[BoolParamType] = BoolParamType()
+ 
++_DURATION_TOKEN_RE = re.compile(r"(?P<value>\d+(?:\.\d+)?)(?P<unit>ms|s|m|h|d)", re.IGNORECASE)
++_DURATION_UNIT_SECONDS: t.Final[dict[str, float]] = {
++    "ms": 0.001,
++    "s": 1.0,
++    "m": 60.0,
++    "h": 3600.0,
++    "d": 86400.0,
++}
++
++
++class DurationParamType(ParamType[timedelta]):
++    """Parses human-readable duration strings (e.g. ``'1h30m'``, ``'500ms'``)
++    into :class:`datetime.timedelta` objects.
++    """
++
++    name = "duration"
++
++    def __init__(
++        self,
++        min: timedelta | None = None,
++        max: timedelta | None = None,
++        allow_zero: bool = False,
++    ) -> None:
++        if min is not None and max is not None and min > max:
++            raise ValueError("'min' duration cannot be greater than 'max' duration.")
++        self.min = min
++        self.max = max
++        self.allow_zero = allow_zero
++
++    def to_info_dict(self) -> dict[str, t.Any]:
++        info_dict = super().to_info_dict()
++        info_dict.update(
++            min=self.min.total_seconds() if self.min is not None else None,
++            max=self.max.total_seconds() if self.max is not None else None,
++            allow_zero=self.allow_zero,
++        )
++        return info_dict
++
++    def get_metavar(
++        self, param: Parameter, ctx: Context
++    ) -> str | None:
++        return "DURATION"
++
++    def _parse_string(self, raw: str, param: Parameter | None, ctx: Context | None) -> timedelta:
++        text = raw.strip()
++        if not text:
++            self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++        pos = 0
++        seen_units: set[str] = set()
++        total_seconds = 0.0
++        for match in _DURATION_TOKEN_RE.finditer(text):
++            if match.start() != pos:
++                self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++            unit = match.group("unit").lower()
++            if unit in seen_units:
++                self.fail(f"Duplicate duration unit {unit!r} in {raw!r}.", param, ctx)
++            seen_units.add(unit)
++            total_seconds += float(match.group("value")) * _DURATION_UNIT_SECONDS[unit]
++            pos = match.end()
++        if pos != len(text) or not seen_units:
++            self.fail(f"{raw!r} is not a valid duration.", param, ctx)
++        return timedelta(seconds=total_seconds)
++
++    def _validate_bounds(
++        self, delta: timedelta, raw: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        seconds = delta.total_seconds()
++        if seconds < 0:
++            self.fail(f"Duration {raw!r} cannot be negative.", param, ctx)
++        if seconds == 0 and not self.allow_zero:
++            self.fail(f"Duration {raw!r} must be greater than zero.", param, ctx)
++        if self.min is not None and delta < self.min:
++            self.fail(f"Duration {raw!r} is less than minimum {self.min}.", param, ctx)
++        if self.max is not None and delta > self.max:
++            self.fail(f"Duration {raw!r} exceeds maximum {self.max}.", param, ctx)
++        return delta
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        if isinstance(value, timedelta):
++            return self._validate_bounds(value, value, param, ctx)
++        if not isinstance(value, str):
++            self.fail(f"{value!r} is not a valid duration.", param, ctx)
++        parsed = self._parse_string(value, param, ctx)
++        return self._validate_bounds(parsed, value, param, ctx)
++
++
+ #: A UUID parameter.
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
++#: A human-readable duration parameter returning :class:`datetime.timedelta`.
++DURATION: t.Final[DurationParamType] = DurationParamType()
++
+ 
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]

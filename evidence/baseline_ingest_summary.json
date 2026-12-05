@@ -1,0 +1,30 @@
+{
+  "repo_name": "pallets/click",
+  "repo_url": "https://github.com/pallets/click.git",
+  "release_tag": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "license_id": "BSD-3-Clause",
+  "baseline_passed_count": 1222,
+  "baseline_duration_sec": 3.64,
+  "curated_pass_to_pass_count": 12,
+  "indexed_public_symbols": 380,
+  "indexed_modules": [
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/__init__.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/_compat.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/_termui_impl.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/_textwrap.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/_utils.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/_winconsole.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/core.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/decorators.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/exceptions.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/formatting.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/globals.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/parser.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/shell_completion.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/termui.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/testing.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/types.py",
+    "D:/TaskForge-AI/.tmp/click-repo/src/click/utils.py"
+  ]
+}

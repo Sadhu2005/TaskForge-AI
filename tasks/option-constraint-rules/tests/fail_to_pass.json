@@ -1,0 +1,7 @@
+[
+  "tests/test_option_constraint_rules.py::test_conflicts_with_rejects_both_explicit_but_allows_default",
+  "tests/test_option_constraint_rules.py::test_requires_options_enforces_explicit_companion_not_default",
+  "tests/test_option_constraint_rules.py::test_constraint_constructor_validation_and_info_dict",
+  "tests/test_option_constraint_rules.py::test_unknown_target_option_raises_value_error",
+  "tests/test_option_constraint_rules.py::test_resilient_parsing_skips_constraint_errors"
+]

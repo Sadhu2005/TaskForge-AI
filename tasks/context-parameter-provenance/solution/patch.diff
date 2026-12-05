@@ -1,0 +1,133 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..5ccdf41 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -956,6 +956,51 @@ class Context:
+         """
+         return self._parameter_source.get(name)
+ 
++    def parameter_provenance(self, *, include_unset: bool = False) -> dict[str, dict[str, t.Any]]:
++        """Return a sorted mapping of parameter names to value and source provenance."""
++        explicit_sources = (
++            ParameterSource.COMMANDLINE,
++            ParameterSource.ENVIRONMENT,
++            ParameterSource.PROMPT,
++        )
++        default_sources = (
++            ParameterSource.DEFAULT,
++            ParameterSource.DEFAULT_MAP,
++        )
++        names: set[str] = set(self.params.keys())
++        for param in self.command.params:
++            if param.name is not None:
++                names.add(param.name)
++        report: dict[str, dict[str, t.Any]] = {}
++        for name in sorted(names):
++            src = self.get_parameter_source(name)
++            if src is None:
++                if not include_unset:
++                    continue
++                report[name] = {
++                    "value": self.params.get(name),
++                    "source": "unset",
++                    "is_explicit": False,
++                    "is_default": False,
++                }
++            else:
++                report[name] = {
++                    "value": self.params.get(name),
++                    "source": src.name.lower(),
++                    "is_explicit": src in explicit_sources,
++                    "is_default": src in default_sources,
++                }
++        return report
++
++    def explicit_params(self) -> dict[str, t.Any]:
++        """Return sorted ``{name: value}`` for only explicitly supplied parameters."""
++        provenance = self.parameter_provenance(include_unset=False)
++        return {
++            name: entry["value"]
++            for name, entry in provenance.items()
++            if entry["is_explicit"]
++        }
++
+ 
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+diff --git a/src/click/exceptions.py b/src/click/exceptions.py
+index 6272c38..fdb7272 100644
+--- a/src/click/exceptions.py
++++ b/src/click/exceptions.py
+@@ -51,6 +51,15 @@ class ClickException(Exception):
+     def format_message(self) -> str:
+         return self.message
+ 
++    def to_diagnostic_dict(self) -> dict[str, t.Any]:
++        """Return a structured machine-readable diagnostic payload for this exception."""
++        return {
++            "error_type": type(self).__name__,
++            "exit_code": self.exit_code,
++            "message": self.message,
++            "formatted_message": self.format_message(),
++        }
++
+     def __str__(self) -> str:
+         return self.message
+ 
+@@ -84,6 +93,11 @@ class UsageError(ClickException):
+         self.ctx = ctx
+         self.cmd = self.ctx.command if self.ctx else None
+ 
++    def to_diagnostic_dict(self) -> dict[str, t.Any]:
++        data = super().to_diagnostic_dict()
++        data["command_path"] = self.ctx.command_path if self.ctx is not None else None
++        return data
++
+     def show(self, file: t.IO[t.Any] | None = None) -> None:
+         if file is None:
+             file = get_text_stderr()
+@@ -155,6 +169,18 @@ class BadParameter(UsageError):
+             param_hint=_join_param_hints(param_hint), message=self.message
+         )
+ 
++    def to_diagnostic_dict(self) -> dict[str, t.Any]:
++        data = super().to_diagnostic_dict()
++        if self.param_hint is not None:
++            resolved_hint = _join_param_hints(self.param_hint)
++        elif self.param is not None:
++            resolved_hint = _join_param_hints(self.param.get_error_hint(self.ctx))
++        else:
++            resolved_hint = None
++        data["param_name"] = self.param.name if self.param is not None else None
++        data["param_hint"] = resolved_hint
++        return data
++
+ 
+ class MissingParameter(BadParameter):
+     """Raised if click required an option or argument but it was not
+@@ -264,6 +290,12 @@ class NoSuchOption(UsageError):
+             return self.message
+         return f"{self.message} {_format_possibilities(self.possibilities)}"
+ 
++    def to_diagnostic_dict(self) -> dict[str, t.Any]:
++        data = super().to_diagnostic_dict()
++        data["option_name"] = self.option_name
++        data["possibilities"] = list(self.possibilities) if self.possibilities else []
++        return data
++
+ 
+ class NoSuchCommand(UsageError):
+     """Raised if Click attempted to handle a command that does not exist.
+@@ -300,6 +332,12 @@ class NoSuchCommand(UsageError):
+             return self.message
+         return f"{self.message} {_format_possibilities(self.possibilities)}"
+ 
++    def to_diagnostic_dict(self) -> dict[str, t.Any]:
++        data = super().to_diagnostic_dict()
++        data["command_name"] = self.command_name
++        data["possibilities"] = list(self.possibilities) if self.possibilities else []
++        return data
++
+ 
+ class BadOptionUsage(UsageError):
+     """Raised if an option is generally supplied but the use of the option

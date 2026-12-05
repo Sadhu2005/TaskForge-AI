@@ -516,7 +516,7 @@
       "risk_tier": "high",
       "authority": "agent",
       "approval": "manual",
-      "status": "todo",
+      "status": "done",
       "auto_start": false,
       "depends_on": [
         "WI-016"
@@ -532,7 +532,9 @@
         "AST mutation kill rate >= 80% per task",
         "Deterministic --replay verified"
       ],
-      "next_action": "Run automated pipeline to generate and 5-gate validate 5 Click task packages"
+      "next_action": "Run automated pipeline to generate and 5-gate validate 5 Click task packages",
+      "resolved_at": "2026-12-05T05:35:28.882Z",
+      "resolution_evidence": "All 5 orthogonal pallets/click@8.5.1 (cf19179e8e2fd54c601378cec9e0d21bb12b6fb1) Harbor 0.25.0 tasks passed Gates 1-5: 5/5 nop=0.0, 5/5 oracle=1.0 across 3x stability trials (15/15=1.0), 25/25 (100%) AST mutation kill rate, 50/50 byte-for-byte offline --replay files, 51/51 pytest (incl. Docker E2E), 0 governance errors."
     },
     {
       "id": "WI-018",

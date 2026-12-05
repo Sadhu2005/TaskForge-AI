@@ -1,0 +1,14 @@
+[
+  "tests/test_arguments.py",
+  "tests/test_basic.py",
+  "tests/test_chain.py",
+  "tests/test_command_decorators.py",
+  "tests/test_commands.py",
+  "tests/test_context.py",
+  "tests/test_defaults.py",
+  "tests/test_formatting.py",
+  "tests/test_info_dict.py",
+  "tests/test_options.py",
+  "tests/test_parser.py",
+  "tests/test_testing.py"
+]

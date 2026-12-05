@@ -1,0 +1,30 @@
+{
+  "reward": 0.0,
+  "regression_ok": true,
+  "pass_to_pass": {
+    "requested": 12,
+    "exit_code": 0,
+    "duration_sec": 2.911,
+    "stats": {
+      "tests": 1233,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2,
+      "passed": 1231
+    },
+    "output_tail": "........................................................................ [  5%]\n........................................................................ [ 11%]\n........................................................................ [ 17%]\n........................x............................................... [ 23%]\n........................................................................ [ 29%]\n........................................................................ [ 35%]\n........................................................................ [ 40%]\n........................................................................ [ 46%]\n........................................................................ [ 52%]\n........................................................................ [ 58%]\n........................................................................ [ 64%]\n........................................................................ [ 70%]\n........................................................................ [ 75%]\n........................................................................ [ 81%]\n........................................................................ [ 87%]\n........................................................................ [ 93%]\n.....................................................................s.. [ 99%]\n.........                                                                [100%]\n---------- generated xml file: /logs/verifier/pass_to_pass_junit.xml -----------\n1231 passed, 1 skipped, 1 xfailed in 2.40s"
+  },
+  "fail_to_pass": {
+    "requested": 3,
+    "exit_code": 1,
+    "duration_sec": 0.302,
+    "stats": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0
+    },
+    "output_tail": "T\": \"9090\"},\n            default_map={\"host\": \"127.0.0.1\"},\n        )\n>       assert res.exit_code == 0\nE       assert 1 == 0\nE        +  where 1 = <Result AttributeError(\"'Context' object has no attribute 'parameter_provenance'\")>.exit_code\n\ntests/test_context_parameter_provenance.py:32: AssertionError\n____________ test_context_parameter_provenance_include_unset_toggle ____________\n\n    def test_context_parameter_provenance_include_unset_toggle() -> None:\n        @click.command()\n        @click.option(\"--alpha\", default=\"a\")\n        @click.option(\"--beta\")\n        def cmd(alpha: str, beta: str | None) -> None:\n            pass\n    \n        ctx = click.Context(cmd)\n        ctx.set_parameter_source(\"alpha\", click.ParameterSource.DEFAULT)\n        ctx.params[\"alpha\"] = \"a\"\n    \n>       default_prov = ctx.parameter_provenance()\n                       ^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'Context' object has no attribute 'parameter_provenance'\n\ntests/test_context_parameter_provenance.py:68: AttributeError\n__________ test_exception_to_diagnostic_dict_for_base_and_subclasses ___________\n\n    def test_exception_to_diagnostic_dict_for_base_and_subclasses() -> None:\n        base_err = click.ClickException(\"generic failure\")\n>       base_diag = base_err.to_diagnostic_dict()\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'ClickException' object has no attribute 'to_diagnostic_dict'\n\ntests/test_context_parameter_provenance.py:86: AttributeError\n---------- generated xml file: /logs/verifier/fail_to_pass_junit.xml -----------\n=========================== short test summary info ============================\nFAILED tests/test_context_parameter_provenance.py::test_context_parameter_provenance_and_explicit_params_sources\nFAILED tests/test_context_parameter_provenance.py::test_context_parameter_provenance_include_unset_toggle\nFAILED tests/test_context_parameter_provenance.py::test_exception_to_diagnostic_dict_for_base_and_subclasses\n3 failed in 0.06s"
+  }
+}
