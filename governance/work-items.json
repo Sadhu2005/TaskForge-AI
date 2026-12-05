@@ -602,6 +602,38 @@
       "next_action": "Add TDD regression test, update pyproject.toml and .github/workflows/ci.yml, verify all 7 suites",
       "resolved_at": "2026-12-05T11:38:08.193Z",
       "resolution_evidence": "Added pythonpath=['.'] to pyproject.toml and editable install composite action .github/actions/setup-python-env; restructured .github/workflows/ci.yml into 7 parallel individual suites (unit, backend-unit, integration, functional, regression, e2e, docker-e2e) converging into 1 N:1 gate job (ci-gate). Verified all 7 suites (52/52 pytest incl. Docker E2E), npm run check:governance (0 errors), npm run test:governance (11/11)."
+    },
+    {
+      "id": "WI-020",
+      "order": 20,
+      "title": "README system design diagrams, end-to-end setup, and feasibility",
+      "summary": "Redesign README.md with Mermaid system architecture, pipeline sequence, 5-gate flow, Harbor task anatomy, CI N:1 diagrams, end-to-end setup, and feasibility analysis",
+      "phase": "ship",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-019"
+      ],
+      "scope": {
+        "write_globs": [
+          "README.md",
+          "governance/work-items.json",
+          "docs/generated/PROJECT_DASHBOARD.md"
+        ]
+      },
+      "acceptance": [
+        "README renders Mermaid diagrams on GitHub",
+        "End-to-end setup and feasibility documented",
+        "Governance checks green"
+      ],
+      "next_action": "Rewrite README.md",
+      "resolved_at": "2026-12-05T11:54:00.456Z",
+      "resolution_evidence": "README rewritten with 6 Mermaid diagrams (architecture, pipeline sequence, axes mindmap, 5-gate flow, Harbor container flow, CI N:1), end-to-end setup, config reference, feasibility; claims cross-checked vs backend/core/config.py and MODELS_AND_TOOLS.md; pytest 51/51 offline collected; check:governance 0 errors 0 warnings; README 0 CR bytes"
     }
   ]
 }

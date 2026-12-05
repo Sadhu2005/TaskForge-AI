@@ -1,12 +1,12 @@
 # TaskForge-AI Governance Dashboard
 
-Generated: 2026-12-05T11:38:08.259Z
+Generated: 2026-12-05T11:54:00.524Z
 Project: TaskForge-AI v1.1.0
 Integrator: cursor-agent
 
 ## Summary
 
-- done: 19
+- done: 20
 
 ## Work Items
 
@@ -31,4 +31,5 @@ Integrator: cursor-agent
 | WI-017 | Generate and 5-gate validate all 5 pallets/click task packages | verify | p0 | high | done | — | no |
 | WI-018 | Deliverables D1-D5 compilation, pre-mortem audit, and release | ship | p0 | medium | done | — | no |
 | WI-019 | Fix CI backend import path and build N:1 test-pyramid workflow UI | ship | p0 | low | done | — | no |
+| WI-020 | README system design diagrams, end-to-end setup, and feasibility | ship | p1 | low | done | — | no |
 
