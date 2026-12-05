@@ -672,6 +672,44 @@
       "next_action": "Write failing TDD tests for cache provenance telemetry and MODELS_AND_TOOLS rendering, then implement fixes and update D4 docs",
       "resolved_at": "2026-12-05T12:17:23.052Z",
       "resolution_evidence": "TDD RED->GREEN fix: LLMClient cache-hit telemetry now records cached.provider/cached.model (verified live via taskforge --replay ideate logging cursor-agent-replay); upgraded evidence_compiler.render_models_and_tools_md; updated MODELS_AND_TOOLS.md, TECHNICAL_EXPLANATION.md, README.md with transparent cursor-agent-replay provenance and exact pinned versions. Verified 53/53 offline pytest, 11/11 governance tests, check:governance 0 errors/0 warnings, 0 CR bytes."
+    },
+    {
+      "id": "WI-022",
+      "order": 22,
+      "title": "AST-targeted source context for live LLM solution synthesis",
+      "summary": "Replace blind 12KB file truncation in backend/core/solution_synthesizer.py with AST-targeted verbatim context extraction, normalize CRLF search/replace edits, re-key replay cache synthesize entries, verify 50/50 byte-identical replay, and document FF-09",
+      "phase": "build",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-021"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/core/solution_synthesizer.py",
+          "testing/backend-unit/**",
+          "evidence/replay_cache/**",
+          "evidence/FAILURES_AND_FIXES.md",
+          "documentation/MODELS_AND_TOOLS.md",
+          "README.md",
+          "governance/work-items.json",
+          "docs/generated/PROJECT_DASHBOARD.md"
+        ]
+      },
+      "acceptance": [
+        "extract_relevant_source_context exposes targeted classes/methods beyond 12KB verbatim within budget",
+        "All 24 real search anchors across the 5 Click tasks appear verbatim in _build_synth_prompt output",
+        "taskforge --replay generate regenerates all 50 task files byte-identically",
+        "All pytest suites and governance checks pass"
+      ],
+      "next_action": "Write failing TDD tests in testing/backend-unit/test_solution_synthesizer.py, implement AST context extraction, re-key replay cache, and verify",
+      "resolved_at": "2026-12-05T12:29:41.553Z",
+      "resolution_evidence": "TDD RED->GREEN fix: replaced text[:12000] truncation in backend/core/solution_synthesizer.py with general AST-targeted verbatim context extraction (extract_relevant_source_context), CRLF search/replace normalization, and empty-search guard. Verified 24/24 (100%) real Click edit anchors appear verbatim in live synthesis prompts (up from 10/24); re-keyed 5 synthesize replay cache entries and verified taskforge --replay generate produces 0 bytes diff across all 50 task files; documented FF-09; 56/56 offline pytest, 11/11 governance tests, check:governance 0 errors/0 warnings, 0 CR bytes."
     }
   ]
 }

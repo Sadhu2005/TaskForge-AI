@@ -64,7 +64,7 @@ Full logs: [`evidence/VALIDATION_REPORT.md`](evidence/VALIDATION_REPORT.md) · r
 
 ### High-level architecture
 
-The pipeline is a set of small, single-purpose modules (each under 320 lines) wired together by one orchestrator. Everything repository-specific sits behind a `RepoAdapter` interface, and every LLM call goes through one provider-agnostic client backed by a deterministic disk cache.
+The pipeline is a set of small, single-purpose modules (each under 360 lines) wired together by one orchestrator. Everything repository-specific sits behind a `RepoAdapter` interface, and every LLM call goes through one provider-agnostic client backed by a deterministic disk cache.
 
 ```mermaid
 flowchart TB
@@ -363,7 +363,7 @@ harbor run -p tasks/duration-param-type -a oracle -e docker -k 3 --no-delete -y 
 ### Step 6 — Run the test suite and governance checks
 
 ```bash
-pytest testing/ -m "not docker" -v    # 53 fast offline tests across 6 tiers
+pytest testing/ -m "not docker" -v    # 56 fast offline tests across 6 tiers
 pytest testing/e2e/ -m docker -v      # live Docker + Harbor end-to-end test
 npm run check:governance              # 600-line limit, LF endings, workboard integrity
 npm run test:governance               # 11 governance tests
@@ -439,9 +439,9 @@ Workflow definitions: [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`
 
 - **No vendor lock-in:** any OpenAI-compatible endpoint works, including a local Ollama model with no cloud key.
 - **No secrets in the repo:** keys come only from environment variables; the pre-ship secret scan of tracked files found none.
-- **Small, reviewable code:** the largest code file is 311 lines; CI rejects anything over 600.
+- **Small, reviewable code:** the largest code file is 350 lines; CI rejects anything over 600.
 - **Extensible:** adding `colinhacks/zod` or `open-source-parsers/jsoncpp` means implementing one `RepoAdapter` subclass — the stubs and interface already exist.
-- **Failure-aware:** 8 real failures hit during development (Python version, missing `less` binary, Harbor schema drift, CRLF, flag aliasing, surviving mutants, and more) are documented with root cause and fix in [`evidence/FAILURES_AND_FIXES.md`](evidence/FAILURES_AND_FIXES.md).
+- **Failure-aware:** 9 real failures hit during development (Python version, missing `less` binary, Harbor schema drift, CRLF, flag aliasing, surviving mutants, live synthesis file truncation, and more) are documented with root cause and fix in [`evidence/FAILURES_AND_FIXES.md`](evidence/FAILURES_AND_FIXES.md).
 
 ### Known limits
 
