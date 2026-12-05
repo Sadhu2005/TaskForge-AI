@@ -45,7 +45,7 @@
 | Harbor `nop` (no solution) | **5 / 5 = `0.0`** |
 | Harbor `oracle` (reference solution, 3 runs each) | **15 / 15 = `1.0`** |
 | AST mutants killed | **25 / 25 (100%)** |
-| Click regressions introduced | **0** (1,222 curated baseline tests) |
+| Click regressions introduced | **0** (`1,231` passed in Linux Docker `pass_to_pass`; `1,222` on Windows host across 12 curated Click test files) |
 | Offline reproducibility | **50 / 50 task files byte-identical** via `--replay` |
 
 | # | Task | Variation axis | Click modules touched | `nop` | `oracle` (×3) | Mutation kill |
@@ -356,8 +356,8 @@ Local, keyless alternative: `TASKFORGE_LLM_PROVIDER=ollama TASKFORGE_LLM_MODEL=q
 ### Step 5 — Validate any task directly with Harbor
 
 ```bash
-harbor run -p tasks/duration-param-type -a nop    -e docker -k 1 --no-delete -y   # expect 0.0
-harbor run -p tasks/duration-param-type -a oracle -e docker -k 3 --no-delete -y   # expect 1.0
+harbor run -p tasks/duration-param-type -a nop    -e docker -k 1 -o outputs/harbor_check --no-delete -y   # expect 0.0
+harbor run -p tasks/duration-param-type -a oracle -e docker -k 3 -o outputs/harbor_check --no-delete -y   # expect 1.0
 ```
 
 ### Step 6 — Run the test suite and governance checks

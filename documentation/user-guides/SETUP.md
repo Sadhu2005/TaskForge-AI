@@ -23,7 +23,7 @@ This guide provides OS-verified setup and execution steps for **TaskForge-AI** (
 ### Windows (PowerShell)
 
 ```powershell
-git clone <repository-url> TaskForge-AI
+git clone https://github.com/Sadhu2005/TaskForge-AI.git
 cd TaskForge-AI
 
 # Create Python 3.12 virtual environment
@@ -45,7 +45,7 @@ docker info
 ### Linux / macOS (Bash / Zsh)
 
 ```bash
-git clone <repository-url> TaskForge-AI
+git clone https://github.com/Sadhu2005/TaskForge-AI.git
 cd TaskForge-AI
 
 python3.12 -m venv .venv
@@ -117,6 +117,7 @@ TaskForge-AI uses an OpenAI-compatible client (`backend/services/llm_client.py`)
 | `TASKFORGE_CACHE_DIR` | `cache/llm` | Directory for SHA-256 disk response cache |
 | `TASKFORGE_STABILITY_RUNS` | `3` | Number of `oracle` Harbor trials per task (Gate 4) |
 | `TASKFORGE_MUTATION_THRESHOLD` | `0.80` | Minimum AST mutation kill rate (Gate 5) |
+| `TASKFORGE_MAX_REPAIR_ATTEMPTS` | `3` | Bounded self-healing synthesis retries per task |
 
 ### Example: Live OpenAI Run
 
@@ -143,10 +144,10 @@ Each task under `tasks/` is a standalone Harbor `0.25.0` task package (`schema_v
 
 ```bash
 # Baseline nop pass (MUST emit reward = 0.0)
-harbor run -p tasks/duration-param-type -a nop -e docker -k 1 --no-delete -y
+harbor run -p tasks/duration-param-type -a nop -e docker -k 1 -o outputs/harbor_check --no-delete -y
 
 # Reference oracle pass (MUST emit reward = 1.0 across all k=3 trials)
-harbor run -p tasks/duration-param-type -a oracle -e docker -k 3 --no-delete -y
+harbor run -p tasks/duration-param-type -a oracle -e docker -k 3 -o outputs/harbor_check --no-delete -y
 ```
 
 Repeat for all 5 generated tasks:
@@ -163,7 +164,7 @@ Repeat for all 5 generated tasks:
 ## 6. Running the Test Suite & Governance Checks
 
 ```bash
-# Full 6-tier Python test pyramid (50 fast offline tests: unit, backend-unit, integration, functional, regression, e2e)
+# Full 6-tier Python test pyramid (56 fast offline tests: unit, backend-unit, integration, functional, regression, e2e)
 pytest testing/ -m "not docker" -v
 
 # Live Docker Harbor E2E verification test

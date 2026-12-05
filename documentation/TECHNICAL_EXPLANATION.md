@@ -8,7 +8,7 @@
 
 ## 1. System Architecture & Design Decisions
 
-TaskForge-AI is an automated, closed-loop **8-stage CLI pipeline** (`taskforge`) designed around strict modularity (every code file `< 320` lines, enforced `< 600` lines by CI), deterministic isolation, and zero-trust verification.
+TaskForge-AI is an automated, closed-loop **8-stage CLI pipeline** (`taskforge`) designed around strict modularity (every code file `< 360` lines, enforced `< 600` lines by CI), deterministic isolation, and zero-trust verification.
 
 ### 1.1 Closed-Loop 8-Stage Pipeline
 
@@ -23,7 +23,7 @@ TaskForge-AI is an automated, closed-loop **8-stage CLI pipeline** (`taskforge`)
    - Generates `instruction.md` *before* reference solution synthesis so specifications describe observable contracts rather than patch mechanics.
    - `lint_instruction_markdown()` statically verifies required sections (`Context`, `Objective`, `Public API & Requirements`, `Constraints`, `Examples`, `Verification Guidance`, `Definition of Done`), bans patch/solution leakage markers (`diff --git`, `solve.sh`, `fail_to_pass`), and bans network/credential language (R13).
 4. **Stage 4 — Isolated Git Worktree Solution Synthesis (`backend/core/worktree_manager.py`, `backend/core/solution_synthesizer.py`)**
-   - Creates a disposable `git worktree` detached at `base_commit`, applies structured file edits, strips any non-source changes outside `src/`, and executes Click's baseline regression suite inside the worktree.
+   - Creates a disposable `git worktree` detached at `base_commit`, supplies AST-targeted verbatim source context (`extract_relevant_source_context()`) so live LLMs can inspect classes/methods deep inside large modules (e.g., `src/click/core.py` at 149 KB), applies structured file edits with LF normalization, strips any non-source changes outside `src/`, and executes Click's baseline regression suite inside the worktree.
    - Runs a bounded self-healing repair loop (up to `max_repair_attempts = 3`), extracts a genuine unified `git diff`, and validates `git apply --check` against a pristine worktree before teardown.
 5. **Stage 5 — Spec-Driven Adversarial Test Generation (`backend/core/test_generator.py`)**
    - Generates pytest feature tests from `instruction.md`.
@@ -65,7 +65,7 @@ All three Track 1 compulsory repositories were evaluated in Stage 2 (`documentat
 
 - **Release Tag:** `8.5.1` (recent stable release tag on `pallets/click`, avoiding stale commits where proposed features might already exist upstream).
 - **Locked `base_commit`:** `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` — recorded verbatim in every task's `task.toml` `[metadata]` and `environment/Dockerfile`.
-- **Offline Container Determinism:** Inside `python:3.12-slim` with `less` installed (see `FF-03` in `evidence/FAILURES_AND_FIXES.md`), Click's full test suite passes `2,434/2,434` with `--network none`. Task grading executes a curated, deterministic 12-file Click `pass_to_pass` suite (`1,222` baseline tests in `~4s`) alongside each task's `fail_to_pass` tests.
+- **Offline Container Determinism:** Inside `python:3.12-slim` with `less` installed (see `FF-03` in `evidence/FAILURES_AND_FIXES.md`), Click's full test suite passes `2,434/2,434` with `--network none`. Task grading executes a curated, deterministic 12-file Click `pass_to_pass` suite (`1,231` passed, `1` skipped, `1` xfailed inside Linux Docker containers; `1,222` passed on Windows host due to OS-specific Click skips) alongside each task's `fail_to_pass` tests.
 - **Strictly Additive Scope:** Every feature is strictly opt-in and backward-compatible so existing Click APIs, help formatting, and `to_info_dict()` payloads remain 100% unchanged unless callers explicitly opt into the new feature.
 
 ---
@@ -92,7 +92,7 @@ Every generated task package must clear **all 5 automated gates** before accepta
 
 1. **Gate 1 — Static Schema & Integrity Gate:** Enforces zero CRLF bytes across the entire task directory, verifies all 9 required files exist, rejects any `Dockerfile` installing `harbor`, verifies `task.toml` top-level keys against `ALLOWED_TASK_TOML_TOP_KEYS`, checks the 40-char `base_commit` regex, and instantiates `harbor.models.task.task.Task(task_dir)` directly.
 2. **Gate 2 — Harbor `nop` Baseline Gate (`reward == 0.0`):** Executes `harbor run -p <task> -a nop -e docker -k 1 --no-delete -y`. Inside the container, `grade.py` runs `pass_to_pass` (must pass) and `fail_to_pass` (must fail without patch), emitting scalar `0.0` to `/logs/verifier/reward.txt`.
-3. **Gate 3 — Harbor `oracle` Reference Gate (`reward == 1.0`):** Executes `harbor run -p <task> -a oracle -e docker`. `solve.sh` applies `/solution/patch.diff` via `git apply` inside `/repo`; `grade.py` requires **100% of `pass_to_pass` (1,222 Click tests) AND 100% of `fail_to_pass`** to pass. Any single regression in `pass_to_pass` forces reward `0.0`.
+3. **Gate 3 — Harbor `oracle` Reference Gate (`reward == 1.0`):** Executes `harbor run -p <task> -a oracle -e docker`. `solve.sh` applies `/solution/patch.diff` via `git apply` inside `/repo`; `grade.py` requires **100% of `pass_to_pass` (`1,231` Linux Docker Click tests) AND 100% of `fail_to_pass`** to pass. Any single regression in `pass_to_pass` forces reward `0.0`.
 4. **Gate 4 — Stability Gate (`k=3` Oracle Trials):** Runs 3 independent Docker `oracle` trials (`-k 3`) per task and asserts `[1.0, 1.0, 1.0]` with zero exceptions (`15/15` trials passed across all 5 tasks).
 5. **Gate 5 — Diff-Scoped Python AST Mutation Testing (`>= 80%`, achieved `100%`):**
    - `backend/core/mutation_tester.py` parses the unified diff hunks in `solution/patch.diff` to identify exact modified source line ranges, then uses Python's `ast.NodeTransformer` to inject **5 realistic semantic faults per task** scoped strictly to added/modified code:

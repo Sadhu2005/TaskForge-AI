@@ -82,7 +82,7 @@ Sections:
 
 Verified during Stage 6 (`SHIP`):
 
-- [x] **D1:** Source code runs cleanly; `README.md` & `documentation/user-guides/SETUP.md` verified via clean-room clone (`50/50` pytest + `taskforge --replay --dry-run` + `0` governance errors)
+- [x] **D1:** Source code runs cleanly; `README.md` & `documentation/user-guides/SETUP.md` verified via clean-room clone (`56/56` offline pytest + `1/1` live Docker E2E + `taskforge --replay --dry-run` + `0` governance errors); live LLM synthesis uses AST-targeted verbatim context extraction (`FF-09`, `24/24` anchors verified)
 - [x] **D2:** 5 complete Harbor `0.25.0` task packages under `tasks/`; each pinned to `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, `schema_version = "1.4"`, clean `git apply --check`, `0` CRLF
 - [x] **D3:** Raw Harbor logs archived under `evidence/harbor_logs/` for all 5 tasks (`5/5 nop = 0.0`, `15/15 oracle = 1.0` across `k=3` stability trials); `25/25 (100%)` AST mutation kill evidence in `evidence/VALIDATION_REPORT.md`; real failure/fix ledger in `evidence/FAILURES_AND_FIXES.md`
 - [x] **D4:** Technical explanation complete in `documentation/TECHNICAL_EXPLANATION.md` with R1–R14 traceability matrix; all models/agents/tools declared in `documentation/MODELS_AND_TOOLS.md`
