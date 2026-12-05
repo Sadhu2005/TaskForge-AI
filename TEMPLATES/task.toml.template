@@ -1,22 +1,43 @@
-# task.toml template — Harbor 0.25.x task metadata
-# Copy this file into each task folder as task.toml and fill in the <...> values.
-
-[repository]
-name = "<repo_owner>/<repo_name>"
-url = "<https://github.com/<repo_owner>/<repo_name>>"
+schema_version = "1.4"
+artifacts = []
 
 [task]
-# Full 40-character commit hash of the real, recent, stable starting commit.
-# The repo must build and pass its existing test suite at this commit.
-base_commit = "<40_char_commit_hash>"
+name = "taskforge/{{task_slug}}"
+version = "1.0.0"
+description = "{{feature_summary}}"
+keywords = {{keywords_json}}
 
-# Short description of the feature (must NOT exist upstream at base_commit).
-feature = "<one-line feature description>"
+[[task.authors]]
+name = "TaskForge-AI"
 
-[license]
-id = "<license identifier, e.g. BSD-3-Clause / MIT / Apache-2.0>"
+[metadata]
+repository = "{{repo_name}}"
+repository_url = "{{repo_url}}"
+base_commit = "{{base_commit}}"
+release_tag = "{{release_tag}}"
+license = "{{license_id}}"
+variation_axis = "{{variation_axis}}"
+feature = "{{feature_summary}}"
+difficulty = "{{difficulty}}"
+category = "feature-development"
 
-# Optional: Harbor-specific fields (confirm exact schema for 0.25.x)
-# [harbor]
-# language = "<python | javascript | cpp>"
-# test_runner = "<pytest | vitest | ctest>"
+[verifier]
+timeout_sec = 300.0
+environment_mode = "shared"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 300.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+workdir = "/repo"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

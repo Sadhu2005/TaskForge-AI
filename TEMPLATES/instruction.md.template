@@ -1,34 +1,29 @@
-# Feature: <Feature Name>
+# Feature: {{feature_title}}
 
 ## Context
-- Repository: <repo_owner>/<repo_name>
-- Domain: <e.g. CLI toolkit / schema validation / JSON library>
-- Base commit: <40_char_hash>
-- What exists today: <brief description of current behaviour>
+- **Repository:** `{{repo_name}}`
+- **Base Commit:** `{{base_commit}}` (release `{{release_tag}}`)
+- **Variation Axis:** {{variation_axis}}
+- **Current Behaviour:** {{context_summary}}
 
 ## Objective
-Implement the following new feature or behaviour change:
-<one clear, testable statement of what to build>
+{{objective}}
 
-## Requirements / Acceptance Criteria
-1. <criterion 1 — precise and testable>
-2. <criterion 2 — precise and testable>
-3. <criterion 3 — precise and testable>
+## Public API & Requirements
+{{requirements_bullets}}
 
 ## Constraints
-- Do not modify existing behaviour unrelated to this feature.
-- Use only the repository's own language, dependencies, and test runner.
-- No external network access; no real credentials.
-- The feature must not already exist upstream at the base commit.
+- The change must be **strictly additive**: do not break or alter existing default Click behavior.
+- Use only Python standard library and existing `pallets/click` dependencies.
+- Do not introduce external network calls, external binaries, or credential dependencies.
+- All existing repository tests must continue to pass without modification.
 
 ## Examples
-Input: <example input>
-Expected output: <expected output>
+{{examples_block}}
 
-## Test Commands
-<e.g. pytest tests/test_new_feature.py::test_feature_accepts_valid_input>
+## Verification Guidance
+Run the existing suite and targeted unit tests for the new behavior using `pytest` from `/repo`.
 
 ## Definition of Done
-- All tests in `tests/fail_to_pass.json` pass.
-- All tests in `tests/pass_to_pass.json` still pass.
-- Solution applies cleanly as a patch to the repo at base_commit.
+- Every requirement and edge case above is implemented cleanly and exported in the documented public API.
+- All new feature behaviors pass unit verification and all existing `pallets/click` tests continue to pass.

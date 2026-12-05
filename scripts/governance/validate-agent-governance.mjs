@@ -40,6 +40,7 @@ const SKIP_DIRS = new Set([
   'venv',
   '.agent-skills',
   '.worktrees',
+  '.tmp',
   'outputs',
   'cache',
   '.pytest_cache',

@@ -71,37 +71,51 @@ Quality gates enforced by `backend/core/spec_generator.py`:
 
 ### 2.4 `environment/Dockerfile`
 - Uses `FROM python:3.12-slim` (never installs `harbor` inside the task container).
-- Installs `git` and pinned `pytest`, clones `https://github.com/pallets/click.git` into `/repo`, checks out the exact 40-character `base_commit`, and installs Click in editable mode (`pip install --no-cache-dir -e .`).
+- Installs `git`, `less` (required by Click's pager test suite), and pinned `pytest==8.4.1`, clones `https://github.com/pallets/click.git` into `/repo`, checks out the exact 40-character `base_commit`, and installs Click in editable mode (`pip install --no-cache-dir -e .`).
 
 ### 2.5 `task.toml`
 Verified against Harbor `0.25.0` `TaskConfig`:
 
 ```toml
 schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "taskforge/<task_slug>"
+version = "1.0.0"
+description = "<one-line feature summary>"
+keywords = ["python", "cli", "click"]
+
+[[task.authors]]
+name = "TaskForge-AI"
 
 [metadata]
 repository = "pallets/click"
-repository_url = "https://github.com/pallets/click"
+repository_url = "https://github.com/pallets/click.git"
 base_commit = "<40_char_commit_hash>"
+release_tag = "8.5.1"
 license = "BSD-3-Clause"
 variation_axis = "<axis_id>"
 feature = "<one-line feature summary>"
 difficulty = "medium"
 category = "feature-development"
-tags = ["python", "cli", "click"]
 
 [verifier]
 timeout_sec = 300.0
 environment_mode = "shared"
+collect = []
 
 [agent]
 timeout_sec = 300.0
 
 [environment]
+network_mode = "public"
 build_timeout_sec = 600.0
+os = "linux"
 workdir = "/repo"
+mcp_servers = []
 
-[solution]
+[solution.env]
 ```
 
 ---
@@ -129,7 +143,7 @@ Pairwise Diversity Gate (`diversity_gate.py`) enforces:
 ## 4. Per-Task 5-Gate Validation Checklist
 
 Before accepting any task package:
-- [ ] **Gate 1 (Static & Schema):** LF line endings only; `git apply --check` clean on fresh `base_commit`; `TaskConfig` & `harbor tasks check` pass with 0 errors; upstream novelty verified; zero network/credential imports.
+- [ ] **Gate 1 (Static & Schema):** LF line endings only; `git apply --check` clean on fresh `base_commit`; Harbor `0.25.0` `Task(task_dir)` / `TaskConfig` schema validation passes with 0 errors; upstream novelty verified; zero network/credential imports.
 - [ ] **Gate 2 (RED / Baseline `nop`):** `harbor run -p <task> -a nop -e docker -k 1 --no-delete -y` → `reward == 0.0` (all `pass_to_pass` pass, `fail_to_pass` fail).
 - [ ] **Gate 3 (GREEN / Oracle):** `harbor run -p <task> -a oracle -e docker -k 1 --no-delete -y` → `reward == 1.0` (all `fail_to_pass` + all `pass_to_pass` pass, zero regressions).
 - [ ] **Gate 4 (Stability):** Repeated container runs (`k=3`) confirm 0% flakiness (`nop == 0.0`, `oracle == 1.0` every run).
