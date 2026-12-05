@@ -1,0 +1,51 @@
+# === Dependencies & Virtual Environments ===
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.env.local
+.env.*.local
+
+# === Build & Test Outputs ===
+dist/
+build/
+*.egg-info/
+.vite/
+.pytest_cache/
+coverage/
+.nyc_output/
+tests/governance/.tmp-*/
+
+# === Pipeline Runtime Artifacts (regenerable / local) ===
+outputs/
+cache/
+.worktrees/
+.tmp/
+
+# === Agent Session State (local per agent, not committed) ===
+.taskforge-ai/
+.claude/
+*.log
+
+# === IDE / Editor ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === Vendor Agent Skills (optional local clones) ===
+.agent-skills/
+
+# === Certificates / Secrets ===
+*.pem
+*.key
+*.crt
+secrets/

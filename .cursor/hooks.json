@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node .cursor/hooks/agent-workboard.mjs sessionStart"
+      }
+    ],
+    "afterFileEdit": [
+      {
+        "command": "node .cursor/hooks/agent-workboard.mjs afterFileEdit"
+      }
+    ],
+    "subagentStart": [
+      {
+        "command": "node .cursor/hooks/agent-workboard.mjs subagentStart"
+      }
+    ],
+    "subagentStop": [
+      {
+        "command": "node .cursor/hooks/agent-workboard.mjs subagentStop"
+      }
+    ],
+    "stop": [
+      {
+        "command": "node .cursor/hooks/agent-workboard.mjs stop",
+        "loop_limit": 3
+      }
+    ],
+    "sessionEnd": [
+      {
+        "command": "node .cursor/hooks/agent-workboard.mjs sessionEnd"
+      }
+    ]
+  }
+}

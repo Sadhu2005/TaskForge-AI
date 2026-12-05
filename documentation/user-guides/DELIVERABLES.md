@@ -87,7 +87,7 @@ Before submission, confirm:
 - [ ] D3: Harbor logs for all 5 tasks; nop=0.0, oracle=1.0; mutation evidence included
 - [ ] D4: Technical explanation covers all sections; all models/tools declared
 - [ ] D5: Demo video recorded, plays correctly, shows end-to-end pipeline
-- [ ] All 5 compulsory repos considered; exactly one chosen; base_commit recorded
+- [ ] All 3 compulsory repos evaluated; `pallets/click` chosen and `base_commit` recorded in `task.toml` `[metadata]`
 - [ ] No Django/Flask/FastAPI/React/Java/Kotlin repo used
 - [ ] No bug-fix tasks; no security-vulnerability tasks; no network/credential tests
 - [ ] All models and tools declared in documentation

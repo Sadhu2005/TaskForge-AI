@@ -1,0 +1,19 @@
+{
+  "name": "taskforge-ai-governance",
+  "version": "1.0.0",
+  "description": "Governance workboard CLI and validation tooling for TaskForge-AI Coding Task Factory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "agents:claim": "node scripts/governance/workboard.mjs claim",
+    "agents:claim-next": "node scripts/governance/workboard.mjs claim-next",
+    "agents:resolve": "node scripts/governance/workboard.mjs resolve",
+    "agents:status": "node scripts/governance/workboard.mjs status",
+    "agents:render": "node scripts/governance/workboard.mjs render",
+    "agents:check": "node scripts/governance/workboard.mjs check",
+    "agents:transition": "node scripts/governance/workboard.mjs transition",
+    "agents:designate-integrator": "node scripts/governance/workboard.mjs designate-integrator",
+    "check:governance": "node scripts/governance/validate-agent-governance.mjs",
+    "test:governance": "node --test tests/governance/test-workboard.mjs tests/governance/test-hooks.mjs tests/governance/test-validator.mjs"
+  }
+}
