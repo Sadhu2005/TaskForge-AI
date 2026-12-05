@@ -69,6 +69,21 @@ def _stage_feature_tests() -> list[Path]:
     return staged
 
 
+def compute_reward(
+    *,
+    p2p_ok: bool,
+    f2p_stats: dict[str, int],
+    f2p_exit: int,
+    f2p_requested: int,
+) -> float:
+    """Compute strict Track 1 scalar reward (any pass_to_pass failure forces 0.0)."""
+    if not p2p_ok or f2p_requested == 0:
+        return 0.0
+    if f2p_exit == 0 and f2p_stats.get("passed", 0) >= f2p_requested:
+        return 1.0
+    return round(min(f2p_stats.get("passed", 0), f2p_requested) / f2p_requested, 6)
+
+
 def main() -> int:
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     fail_to_pass: list[str] = json.loads((TESTS_MOUNT / "fail_to_pass.json").read_text(encoding="utf-8"))
@@ -93,12 +108,12 @@ def main() -> int:
 
     # 3. Compute strict Track 1 reward
     total_f2p = len(fail_to_pass)
-    if not regression_ok or total_f2p == 0:
-        reward = 0.0
-    elif f2p_rc == 0 and f2p_stats["passed"] >= total_f2p:
-        reward = 1.0
-    else:
-        reward = round(min(f2p_stats["passed"], total_f2p) / total_f2p, 6)
+    reward = compute_reward(
+        p2p_ok=regression_ok,
+        f2p_stats=f2p_stats,
+        f2p_exit=f2p_rc,
+        f2p_requested=total_f2p,
+    )
 
     REWARD_PATH.write_text(f"{reward}\n", encoding="utf-8")
     report = {

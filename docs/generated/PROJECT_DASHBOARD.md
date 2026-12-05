@@ -1,13 +1,13 @@
 # TaskForge-AI Governance Dashboard
 
-Generated: 2026-12-05T04:51:56.136Z
+Generated: 2026-12-05T05:06:06.815Z
 Project: TaskForge-AI v1.1.0
 Integrator: cursor-agent
 
 ## Summary
 
-- done: 11
-- todo: 7
+- done: 16
+- todo: 2
 
 ## Work Items
 
@@ -24,15 +24,11 @@ Integrator: cursor-agent
 | WI-009 | Governance execution rule and doc repairs | define | p0 | high | done | — | no |
 | WI-010 | Governance validator and genuine node:test unit tests | define | p1 | medium | done | — | no |
 | WI-011 | Harbor 0.25.0 contract verification & pallets/click base_commit lock | plan | p0 | medium | done | — | yes |
-| WI-012 | Core foundation: pyproject.toml, fs_utils, models, config, LLM client & cache | build | p0 | medium | todo | — | yes |
-| WI-013 | RepoAdapter layer, AST mapper, and repo_ingest module | build | p0 | medium | todo | — | yes |
-| WI-014 | 5-axis feature ideator, diversity gate, and spec generator | build | p0 | medium | todo | — | yes |
-| WI-015 | Git-worktree manager, solution synthesizer, test generator, and package builder | build | p0 | medium | todo | — | yes |
-| WI-016 | 5-gate Harbor validator, AST mutation tester, evidence compiler, orchestrator & CLI | build | p0 | medium | todo | — | yes |
+| WI-012 | Core foundation: pyproject.toml, fs_utils, models, config, LLM client & cache | build | p0 | medium | done | — | yes |
+| WI-013 | RepoAdapter layer, AST mapper, and repo_ingest module | build | p0 | medium | done | — | yes |
+| WI-014 | 5-axis feature ideator, diversity gate, and spec generator | build | p0 | medium | done | — | yes |
+| WI-015 | Git-worktree manager, solution synthesizer, test generator, and package builder | build | p0 | medium | done | — | yes |
+| WI-016 | 5-gate Harbor validator, AST mutation tester, evidence compiler, orchestrator & CLI | build | p0 | medium | done | — | yes |
 | WI-017 | Generate and 5-gate validate all 5 pallets/click task packages | verify | p0 | high | todo | — | no |
 | WI-018 | Deliverables D1-D5 compilation, pre-mortem audit, and release | ship | p0 | medium | todo | — | no |
-
-## Next Auto-Start Items (safe to claim)
-
-- WI-012: Core foundation: pyproject.toml, fs_utils, models, config, LLM client & cache (p0, medium)
 

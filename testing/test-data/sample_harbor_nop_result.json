@@ -1,0 +1,11 @@
+{
+  "id": "fixture-nop-trial",
+  "task_name": "taskforge/sample-click-task",
+  "verifier_result": {
+    "rewards": {
+      "reward": 0.0
+    }
+  },
+  "verifier_environment_mode": "shared",
+  "exception_info": null
+}
