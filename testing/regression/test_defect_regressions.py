@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
+import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 from backend.core.fs_utils import assert_no_crlf, write_lf_text
 from backend.core.harbor_validator import extract_reward_from_job_dir, validate_static_gate
@@ -119,3 +121,34 @@ def test_regression_mutation_kill_rate_and_fixture_result_parsing(tmp_path: Path
     rewards, excs = extract_reward_from_job_dir(tmp_path)
     assert rewards == [1.0]
     assert excs == []
+
+
+def test_regression_pyproject_pythonpath_and_ci_n_to_1_workflow() -> None:
+    pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+    pytest_opts = pyproject["tool"]["pytest"]["ini_options"]
+    assert "." in pytest_opts.get("pythonpath", []), "pyproject.toml must declare pythonpath = ['.'] for CI pytest"
+
+    ci = yaml.safe_load(Path(".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    jobs = ci["jobs"]
+    expected_tiers = [
+        "unit",
+        "backend-unit",
+        "integration",
+        "functional",
+        "regression",
+        "e2e",
+        "docker-e2e",
+    ]
+    for tier in expected_tiers:
+        assert tier in jobs, f"Missing individual parallel CI job: {tier}"
+        assert not jobs[tier].get("needs"), f"Tier job {tier} must run independently in parallel"
+
+    assert "ci-gate" in jobs, "Missing final N:1 converging gate job 'ci-gate'"
+    assert set(jobs["ci-gate"].get("needs", [])) == set(expected_tiers)
+
+    setup_action = Path(".github/actions/setup-python-env/action.yml")
+    assert setup_action.exists(), "Composite Python setup action must exist"
+    action_text = setup_action.read_text(encoding="utf-8")
+    assert "pip install -r requirements.txt" in action_text
+    assert "pip install -e . --no-deps" in action_text
+

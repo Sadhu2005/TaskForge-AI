@@ -568,6 +568,40 @@
       "next_action": "Compile deliverables and perform final submission QA",
       "resolved_at": "2026-12-05T05:41:23.235Z",
       "resolution_evidence": "Deliverables D1-D4 & D5 script complete (SETUP.md, README.md, VALIDATION_REPORT.md, FAILURES_AND_FIXES.md, MODELS_AND_TOOLS.md, TECHNICAL_EXPLANATION.md, DEMO_SCRIPT.md); Edge-Case A-F & R1-R14 checklists signed off; clean-room clone PASS; 0 secrets/binaries/CRLF/oversized files across 272 files; 50/50 offline + 1/1 Docker E2E pytest PASS; 11/11 governance tests PASS; 0 governance errors."
+    },
+    {
+      "id": "WI-019",
+      "order": 19,
+      "title": "Fix CI backend import path and build N:1 test-pyramid workflow UI",
+      "summary": "Add pythonpath to pyproject.toml, install editable package in CI, and configure GitHub Actions CI with 7 individual parallel test jobs (unit, backend-unit, integration, functional, regression, e2e, docker-e2e) converging into 1 N:1 gate job",
+      "phase": "ship",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-018"
+      ],
+      "scope": {
+        "write_globs": [
+          ".github/**",
+          "pyproject.toml",
+          "testing/**",
+          "governance/work-items.json",
+          "docs/generated/PROJECT_DASHBOARD.md"
+        ]
+      },
+      "acceptance": [
+        "pytest resolves backend without ModuleNotFoundError in clean CI runner",
+        "ci.yml defines 7 parallel individual jobs (unit, backend-unit, integration, functional, regression, e2e, docker-e2e) feeding 1 N:1 gate job",
+        "All 7 suites and governance checks pass"
+      ],
+      "next_action": "Add TDD regression test, update pyproject.toml and .github/workflows/ci.yml, verify all 7 suites",
+      "resolved_at": "2026-12-05T11:38:08.193Z",
+      "resolution_evidence": "Added pythonpath=['.'] to pyproject.toml and editable install composite action .github/actions/setup-python-env; restructured .github/workflows/ci.yml into 7 parallel individual suites (unit, backend-unit, integration, functional, regression, e2e, docker-e2e) converging into 1 N:1 gate job (ci-gate). Verified all 7 suites (52/52 pytest incl. Docker E2E), npm run check:governance (0 errors), npm run test:governance (11/11)."
     }
   ]
 }
