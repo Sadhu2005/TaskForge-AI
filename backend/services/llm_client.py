@@ -93,6 +93,8 @@ class LLMClient:
         prompt_tokens: int,
         completion_tokens: int,
         duration_sec: float,
+        provider: str | None = None,
+        model: str | None = None,
     ) -> None:
         if not self.telemetry_path:
             return
@@ -100,8 +102,8 @@ class LLMClient:
         record = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "stage": stage,
-            "provider": self.config.provider,
-            "model": self.config.model,
+            "provider": provider or self.config.provider,
+            "model": model or self.config.model,
             "cache_hit": cache_hit,
             "prompt_tokens": prompt_tokens,
             "completion_tokens": completion_tokens,
@@ -138,6 +140,8 @@ class LLMClient:
                     prompt_tokens=cached.prompt_tokens,
                     completion_tokens=cached.completion_tokens,
                     duration_sec=time.monotonic() - start,
+                    provider=cached.provider,
+                    model=cached.model,
                 )
                 return cached.response_text
             if self.replay_mode:

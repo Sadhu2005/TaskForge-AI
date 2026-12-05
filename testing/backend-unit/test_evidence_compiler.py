@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from backend.core.evidence_compiler import compile_evidence_bundle
+from backend.core.evidence_compiler import compile_evidence_bundle, render_models_and_tools_md
 from backend.core.models import (
     FailureRecord,
     GateResult,
@@ -84,3 +84,25 @@ def test_compile_evidence_bundle_writes_validation_report_metrics_and_models_doc
     assert "100.0%" in val_md
     assert "gpt-4o-mini" in models_md
     assert metrics["all_tasks_passed"] is True
+
+
+def test_render_models_and_tools_discloses_replay_cache_provenance() -> None:
+    md = render_models_and_tools_md(
+        [
+            {
+                "stage": "ideate",
+                "provider": "cursor-agent-replay",
+                "model": "gpt-4o-mini",
+                "cache_hit": True,
+                "prompt_tokens": 1000,
+                "completion_tokens": 500,
+            }
+        ]
+    )
+    assert "| `cursor-agent-replay` |" in md
+    assert "| `openai` | `gpt-4o-mini` |" not in md
+    assert "Cursor IDE Agent" in md
+    assert "default cache-key model slot" in md
+    assert "python-dotenv" in md and "1.2.4" in md
+    assert "requests" in md and "2.34.2" in md
+    assert "ollama" in md and "openrouter" in md

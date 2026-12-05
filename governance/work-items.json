@@ -634,6 +634,44 @@
       "next_action": "Rewrite README.md",
       "resolved_at": "2026-12-05T11:54:00.456Z",
       "resolution_evidence": "README rewritten with 6 Mermaid diagrams (architecture, pipeline sequence, axes mindmap, 5-gate flow, Harbor container flow, CI N:1), end-to-end setup, config reference, feasibility; claims cross-checked vs backend/core/config.py and MODELS_AND_TOOLS.md; pytest 51/51 offline collected; check:governance 0 errors 0 warnings; README 0 CR bytes"
+    },
+    {
+      "id": "WI-021",
+      "order": 21,
+      "title": "D4 replay cache provenance telemetry and MODELS_AND_TOOLS disclosure fix",
+      "summary": "Record true cached artifact provenance in LLMClient telemetry, upgrade evidence_compiler MODELS_AND_TOOLS rendering, and align MODELS_AND_TOOLS.md, TECHNICAL_EXPLANATION.md, and README.md for full R14 transparency",
+      "phase": "review",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-020"
+      ],
+      "scope": {
+        "write_globs": [
+          "backend/services/llm_client.py",
+          "backend/core/evidence_compiler.py",
+          "testing/backend-unit/**",
+          "documentation/MODELS_AND_TOOLS.md",
+          "documentation/TECHNICAL_EXPLANATION.md",
+          "README.md",
+          "governance/work-items.json",
+          "docs/generated/PROJECT_DASHBOARD.md"
+        ]
+      },
+      "acceptance": [
+        "LLMClient cache-hit telemetry logs cached.provider and cached.model instead of live config provider",
+        "evidence_compiler render_models_and_tools_md transparently discloses replay cache provenance and accurate pinned versions",
+        "MODELS_AND_TOOLS.md, TECHNICAL_EXPLANATION.md, and README.md accurately disclose cursor-agent-replay provenance",
+        "All Python tests and governance checks pass"
+      ],
+      "next_action": "Write failing TDD tests for cache provenance telemetry and MODELS_AND_TOOLS rendering, then implement fixes and update D4 docs",
+      "resolved_at": "2026-12-05T12:17:23.052Z",
+      "resolution_evidence": "TDD RED->GREEN fix: LLMClient cache-hit telemetry now records cached.provider/cached.model (verified live via taskforge --replay ideate logging cursor-agent-replay); upgraded evidence_compiler.render_models_and_tools_md; updated MODELS_AND_TOOLS.md, TECHNICAL_EXPLANATION.md, README.md with transparent cursor-agent-replay provenance and exact pinned versions. Verified 53/53 offline pytest, 11/11 governance tests, check:governance 0 errors/0 warnings, 0 CR bytes."
     }
   ]
 }
