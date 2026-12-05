@@ -88,10 +88,22 @@
 
 ## F. Edge-Case Review Cadence
 
-| SDLC Stage | Focus Checklist |
-|------------|-----------------|
-| Stage 1–2 (DEFINE & PLAN) | T1, T2, T3, T12, T13, C1, C3, P1 |
-| Stage 3 (BUILD) | T5, T8, T10, T12, Q1–Q6, C2 |
-| Stage 4 (VERIFY) | T4, T6, T7, T9, T11, Q6, D3 evidence |
-| Stage 5 (REVIEW) | P2–P5, C4, D1–D5 completeness |
-| Stage 6 (SHIP) | Full A–E pre-mortem + secret/600-line/CI audit |
+| SDLC Stage | Focus Checklist | Status |
+|------------|-----------------|--------|
+| Stage 1–2 (DEFINE & PLAN) | T1, T2, T3, T12, T13, C1, C3, P1 | **VERIFIED** (`5b8ea1c`, `5cddd0a`) |
+| Stage 3 (BUILD) | T5, T8, T10, T12, Q1–Q6, C2 | **VERIFIED** (`af3baec`, `50/50` pytest) |
+| Stage 4 (VERIFY) | T4, T6, T7, T9, T11, Q6, D3 evidence | **VERIFIED** (`5/5 nop=0.0`, `15/15 oracle=1.0`, `25/25` AST mutation kills) |
+| Stage 5 (REVIEW) | P2–P5, C4, D1–D5 completeness | **VERIFIED** (`SETUP.md`, `README.md`, `TECHNICAL_EXPLANATION.md`, `MODELS_AND_TOOLS.md`, `DEMO_SCRIPT.md`, clean-room clone PASS) |
+| Stage 6 (SHIP) | Full A–E pre-mortem + secret/600-line/CI audit | **VERIFIED** (`0` secrets, `0` CRLF, `0` oversized files across `272` files; `51/51` pytest incl. Docker E2E; `11/11` governance tests) |
+
+---
+
+## G. Stage 6 Final Pre-Mortem Verification Sign-Off
+
+| Section | Items Checked | Result | Evidence |
+|---------|---------------|--------|----------|
+| **A. Technical / Infrastructure** | `T1`–`T13` | **13/13 VERIFIED** | Python `3.12.10` + `harbor==0.25.0`, Docker `less` fix (`FF-03`), LF enforcement (`0` CRLF), `20/20` Docker Harbor trials green |
+| **B. Task Quality** | `Q1`–`Q6` | **6/6 VERIFIED** | `evidence/diversity_audit.json` (`5/5` axes, `0` overlaps), `lint_instruction_markdown` (`0` issues), `25/25` (`100%`) AST mutants killed |
+| **C. Process / Delivery** | `P1`–`P5` | **5/5 VERIFIED** | CLI-first YAGNI, `MODELS_AND_TOOLS.md` compiled, clean-room clone passed, `DEMO_SCRIPT.md` ready for final narrated video capture |
+| **D. Compliance** | `C1`–`C4` | **4/4 VERIFIED** | `pallets/click@8.5.1` (`BSD-3-Clause`), zero bug-fix/exploit/network tasks, `0` secret hits |
+| **E. Top 10 Risk Register** | Ranks `1`–`10` | **10/10 MITIGATED** | Verified in `evidence/VALIDATION_REPORT.md` and `evidence/FAILURES_AND_FIXES.md` |

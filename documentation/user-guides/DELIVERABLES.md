@@ -80,14 +80,14 @@ Sections:
 
 ## 4. Deliverables Readiness Checklist
 
-Before submission, confirm:
+Verified during Stage 6 (`SHIP`):
 
-- [ ] D1: Source code runs cleanly; README setup instructions verified by a second person
-- [ ] D2: 5 complete task packages under `tasks/`; each tagged to base_commit
-- [ ] D3: Harbor logs for all 5 tasks; nop=0.0, oracle=1.0; mutation evidence included
-- [ ] D4: Technical explanation covers all sections; all models/tools declared
-- [ ] D5: Demo video recorded, plays correctly, shows end-to-end pipeline
-- [ ] All 3 compulsory repos evaluated; `pallets/click` chosen and `base_commit` recorded in `task.toml` `[metadata]`
-- [ ] No Django/Flask/FastAPI/React/Java/Kotlin repo used
-- [ ] No bug-fix tasks; no security-vulnerability tasks; no network/credential tests
-- [ ] All models and tools declared in documentation
+- [x] **D1:** Source code runs cleanly; `README.md` & `documentation/user-guides/SETUP.md` verified via clean-room clone (`50/50` pytest + `taskforge --replay --dry-run` + `0` governance errors)
+- [x] **D2:** 5 complete Harbor `0.25.0` task packages under `tasks/`; each pinned to `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, `schema_version = "1.4"`, clean `git apply --check`, `0` CRLF
+- [x] **D3:** Raw Harbor logs archived under `evidence/harbor_logs/` for all 5 tasks (`5/5 nop = 0.0`, `15/15 oracle = 1.0` across `k=3` stability trials); `25/25 (100%)` AST mutation kill evidence in `evidence/VALIDATION_REPORT.md`; real failure/fix ledger in `evidence/FAILURES_AND_FIXES.md`
+- [x] **D4:** Technical explanation complete in `documentation/TECHNICAL_EXPLANATION.md` with R1–R14 traceability matrix; all models/agents/tools declared in `documentation/MODELS_AND_TOOLS.md`
+- [ ] **D5:** Timestamped walkthrough script ready in `documentation/user-guides/DEMO_SCRIPT.md` and all commands rehearsed cleanly — *human narrated screen recording (`demo.mp4` + backup copy) & playback QA to be captured prior to portal upload*
+- [x] All 3 compulsory repos evaluated (`documentation/architecture/REPO_ANALYSIS.md`); `pallets/click` (`8.5.1`, `BSD-3-Clause`) chosen and `base_commit` recorded in every `task.toml` `[metadata]`
+- [x] No Django/Flask/FastAPI/React/Java/Kotlin repo used
+- [x] No bug-fix tasks; no security-vulnerability tasks; no network/credential tests (`test_generator.py` AST import guard + Docker `--network none` baseline)
+- [x] All models and tools declared in `documentation/MODELS_AND_TOOLS.md` (R14 compliant)

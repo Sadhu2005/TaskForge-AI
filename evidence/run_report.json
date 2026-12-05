@@ -70,8 +70,8 @@
       },
       "errors": [],
       "artifacts": {
-        "nop_dir": "D:\\TaskForge-AI\\outputs\\harbor\\duration-param-type\\nop",
-        "oracle_dir": "D:\\TaskForge-AI\\outputs\\harbor\\duration-param-type\\oracle"
+        "nop_dir": "evidence/harbor_logs/duration-param-type/nop",
+        "oracle_dir": "evidence/harbor_logs/duration-param-type/oracle"
       }
     },
     {
@@ -141,8 +141,8 @@
       },
       "errors": [],
       "artifacts": {
-        "nop_dir": "D:\\TaskForge-AI\\outputs\\harbor\\option-constraint-rules\\nop",
-        "oracle_dir": "D:\\TaskForge-AI\\outputs\\harbor\\option-constraint-rules\\oracle"
+        "nop_dir": "evidence/harbor_logs/option-constraint-rules/nop",
+        "oracle_dir": "evidence/harbor_logs/option-constraint-rules/oracle"
       }
     },
     {
@@ -212,8 +212,8 @@
       },
       "errors": [],
       "artifacts": {
-        "nop_dir": "D:\\TaskForge-AI\\outputs\\harbor\\group-command-aliases\\nop",
-        "oracle_dir": "D:\\TaskForge-AI\\outputs\\harbor\\group-command-aliases\\oracle"
+        "nop_dir": "evidence/harbor_logs/group-command-aliases/nop",
+        "oracle_dir": "evidence/harbor_logs/group-command-aliases/oracle"
       }
     },
     {
@@ -283,8 +283,8 @@
       },
       "errors": [],
       "artifacts": {
-        "nop_dir": "D:\\TaskForge-AI\\outputs\\harbor\\command-json-schema-export\\nop",
-        "oracle_dir": "D:\\TaskForge-AI\\outputs\\harbor\\command-json-schema-export\\oracle"
+        "nop_dir": "evidence/harbor_logs/command-json-schema-export/nop",
+        "oracle_dir": "evidence/harbor_logs/command-json-schema-export/oracle"
       }
     },
     {
@@ -354,8 +354,8 @@
       },
       "errors": [],
       "artifacts": {
-        "nop_dir": "D:\\TaskForge-AI\\outputs\\harbor\\context-parameter-provenance\\nop",
-        "oracle_dir": "D:\\TaskForge-AI\\outputs\\harbor\\context-parameter-provenance\\oracle"
+        "nop_dir": "evidence/harbor_logs/context-parameter-provenance/nop",
+        "oracle_dir": "evidence/harbor_logs/context-parameter-provenance/oracle"
       }
     }
   ],
