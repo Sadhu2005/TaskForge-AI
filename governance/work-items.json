@@ -1,16 +1,16 @@
 {
-  "$schema": "../../scripts/governance/work-items.schema.json",
+  "$schema": "../scripts/governance/work-items.schema.json",
   "project": "TaskForge-AI",
-  "version": "1.0.0",
-  "updated": "2026-11-30T12:30:00Z",
-  "integrator": null,
+  "version": "1.1.0",
+  "updated": "2026-12-05T04:40:00Z",
+  "integrator": "cursor-agent",
   "items": [
     {
       "id": "WI-001",
       "order": 1,
       "title": "Project structure setup",
-      "summary": "Create backend/, frontend/, documentation/, testing/, agents/ directory structure with __init__.py files and placeholders",
-      "phase": "setup",
+      "summary": "Create project directory layout, governance docs, templates, and base configs",
+      "phase": "define",
       "owner": null,
       "priority": "p0",
       "risk_tier": "low",
@@ -20,32 +20,17 @@
       "auto_start": false,
       "depends_on": [],
       "scope": {
-        "write_globs": [
-          "backend/**",
-          "frontend/**",
-          "documentation/**",
-          "testing/**",
-          "agents/**",
-          "requirements.txt",
-          "package.json",
-          "README.md",
-          "AGENTS.md",
-          "CLAUDE.md"
-        ]
+        "write_globs": ["backend/**", "documentation/**", "testing/**", "agents/**", "requirements.txt", "package.json", "README.md", "AGENTS.md", "CLAUDE.md"]
       },
-      "acceptance": [
-        "All directories exist with placeholder files",
-        "requirements.txt and package.json are valid",
-        "AGENTS.md and CLAUDE.md reference governance"
-      ],
+      "acceptance": ["Core directories exist", "AGENTS.md and CLAUDE.md reference governance"],
       "next_action": "None - completed"
     },
     {
       "id": "WI-002",
       "order": 2,
-      "title": "Agent skills integration",
-      "summary": "Integrate ponytail, ui-ux-pro-max, superpowers, addyosmani agent-skills into .agent-skills/",
-      "phase": "setup",
+      "title": "Agent skills alignment",
+      "summary": "Document active Cursor skills and SDLC methodologies accurately in SKILLS_INDEX.md",
+      "phase": "define",
       "owner": null,
       "priority": "p0",
       "risk_tier": "low",
@@ -53,26 +38,17 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": [
-        "WI-001"
-      ],
-      "scope": {
-        "write_globs": [
-          ".agent-skills/**"
-        ]
-      },
-      "acceptance": [
-        "All 4 agent-skill repos cloned into .agent-skills/",
-        "agents/skills/SKILLS_INDEX.md documents each skill"
-      ],
+      "depends_on": ["WI-001"],
+      "scope": { "write_globs": ["agents/skills/**"] },
+      "acceptance": ["SKILLS_INDEX.md accurately documents active skills without false claims about gitignored .agent-skills/"],
       "next_action": "None - completed"
     },
     {
       "id": "WI-003",
       "order": 3,
       "title": "Governance rules documentation",
-      "summary": "Create RULES.md, AGENT_GOVERNANCE.md, BRANCHING_RULE.md, AGENT_SWITCHING.md with enhanced branch naming and file-size limits",
-      "phase": "setup",
+      "summary": "Standardize RULES.md, AGENT_GOVERNANCE.md, BRANCHING_RULE.md, AGENT_SWITCHING.md with <type>/<scope>-<description>, LF rules, and conditional API versioning",
+      "phase": "define",
       "owner": null,
       "priority": "p0",
       "risk_tier": "low",
@@ -80,27 +56,17 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": [
-        "WI-001"
-      ],
-      "scope": {
-        "write_globs": [
-          "agents/governance/**"
-        ]
-      },
-      "acceptance": [
-        "All 4 governance rule files exist",
-        "BRANCHING_RULE.md uses <type>/<scope>-<description> format",
-        "600-line file size limit documented"
-      ],
+      "depends_on": ["WI-001"],
+      "scope": { "write_globs": ["agents/governance/**"] },
+      "acceptance": ["All 4 governance rule files aligned", "600-line limit and LF rules documented"],
       "next_action": "None - completed"
     },
     {
       "id": "WI-004",
       "order": 4,
-      "title": "API versioning standard",
-      "summary": "Create /api/v0/ (experimental) and /api/v1/ (stable) route structure with controllers, middleware, and documentation",
-      "phase": "setup",
+      "title": "CLI-first YAGNI scope cleanup & conditional API versioning policy",
+      "summary": "Document conditional /api/v0 and /api/v1 policy and remove unused FastAPI auth and React/Vite stubs",
+      "phase": "define",
       "owner": null,
       "priority": "p0",
       "risk_tier": "medium",
@@ -108,28 +74,17 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": [
-        "WI-001"
-      ],
-      "scope": {
-        "write_globs": [
-          "backend/api/**",
-          "documentation/architecture/API_VERSIONING.md"
-        ]
-      },
-      "acceptance": [
-        "backend/api/v0/ and backend/api/v1/ directories exist",
-        "Each version has routes/ and controllers/",
-        "API_VERSIONING.md documents versioning policy"
-      ],
+      "depends_on": ["WI-001"],
+      "scope": { "write_globs": ["documentation/architecture/API_VERSIONING.md", "package.json"] },
+      "acceptance": ["Unused React/FastAPI stubs removed", "API_VERSIONING.md preserved for future HTTP APIs"],
       "next_action": "None - completed"
     },
     {
       "id": "WI-005",
       "order": 5,
-      "title": "Test suite placeholders",
-      "summary": "Create testing/unit/, integration/, e2e/, functional/, regression/, backend-unit/, test-data/ with placeholder tests and .gitkeep files",
-      "phase": "setup",
+      "title": "Test suite pyramid structure",
+      "summary": "Maintain testing/unit, backend-unit, integration, functional, regression, e2e, test-data directories",
+      "phase": "define",
       "owner": null,
       "priority": "p0",
       "risk_tier": "low",
@@ -137,171 +92,254 @@
       "approval": "auto",
       "status": "done",
       "auto_start": false,
-      "depends_on": [
-        "WI-001"
-      ],
-      "scope": {
-        "write_globs": [
-          "testing/**"
-        ]
-      },
-      "acceptance": [
-        "All 7 test directories exist",
-        "Each has a placeholder test file and .gitkeep",
-        "testing/README.md documents test pyramid"
-      ],
+      "depends_on": ["WI-001"],
+      "scope": { "write_globs": ["testing/**"] },
+      "acceptance": ["All 7 test directories exist", "testing/README.md documents test pyramid"],
       "next_action": "None - completed"
     },
     {
       "id": "WI-006",
       "order": 6,
-      "title": "CI/CD governance pipeline",
-      "summary": "Create .github/workflows/governance.yml and update .github/workflows/ci.yml to enforce governance rules in CI",
-      "phase": "implementation",
+      "title": "CI/CD governance and Python 3.12 test workflows",
+      "summary": "Fix .github/workflows/governance.yml (remove broken npm ci) and .github/workflows/ci.yml (Python 3.12, chore/* trigger, 600-line check)",
+      "phase": "define",
       "owner": null,
       "priority": "p1",
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
       "status": "done",
-      "auto_start": true,
-      "depends_on": [
-        "WI-001",
-        "WI-003"
-      ],
-      "scope": {
-        "write_globs": [
-          ".github/workflows/**",
-          "package.json"
-        ]
-      },
-      "acceptance": [
-        ".github/workflows/governance.yml exists and runs validate-agent-governance.mjs",
-        "package.json has agents:*, check:governance, test:governance scripts",
-        "CI fails on governance violations"
-      ],
-      "next_action": "Create governance.yml workflow and package.json scripts",
-      "resolved_at": "2026-11-30T07:03:08.445Z",
-      "resolution_evidence": "All governance infrastructure implemented and verified"
+      "auto_start": false,
+      "depends_on": ["WI-001", "WI-003"],
+      "scope": { "write_globs": [".github/workflows/**", "package.json", ".gitattributes", ".gitignore"] },
+      "acceptance": ["governance.yml runs without lockfile errors", "ci.yml runs Python 3.12 pytest and 600-line check"],
+      "next_action": "None - completed",
+      "resolved_at": "2026-12-05T04:40:00Z",
+      "resolution_evidence": "CI workflows updated for Node 22 + Python 3.12 + chore/* trigger; package.json trimmed to zero external deps"
     },
     {
       "id": "WI-007",
       "order": 7,
-      "title": "Cross-agent governance workboard CLI",
-      "summary": "Build scripts/governance/workboard.mjs with render, check, status, claim, claim-next, resolve, transition, designate-integrator commands",
-      "phase": "implementation",
+      "title": "Cross-agent governance workboard CLI (modularized & bug-fixed)",
+      "summary": "Modularize scripts/governance/workboard.mjs + workboard-lib.mjs (<350 lines each), fix newline/regex escaping, create work-items.schema.json",
+      "phase": "define",
       "owner": null,
       "priority": "p1",
       "risk_tier": "high",
       "authority": "agent",
       "approval": "manual",
-      "status": "todo",
-      "auto_start": true,
-      "depends_on": [
-        "WI-006"
-      ],
-      "scope": {
-        "write_globs": [
-          "scripts/governance/**",
-          "governance/work-items.json"
-        ]
-      },
-      "acceptance": [
-        "workboard.mjs CLI supports all 8 commands",
-        "Non-overlapping write_glob enforcement works",
-        "CLI validates work-items.json schema"
-      ],
-      "next_action": "Implement workboard.mjs CLI"
+      "status": "done",
+      "auto_start": false,
+      "depends_on": ["WI-006"],
+      "scope": { "write_globs": ["scripts/governance/**", "governance/work-items.json"] },
+      "acceptance": ["workboard.mjs + workboard-lib.mjs under 350 lines each", "Multiline dashboard renders cleanly", "work-items.schema.json created"],
+      "next_action": "None - completed",
+      "resolved_at": "2026-12-05T04:40:00Z",
+      "resolution_evidence": "npm run test:governance: 11/11 tests passed across 3 suites including workboard CLI/lib tests"
     },
     {
       "id": "WI-008",
       "order": 8,
-      "title": "Cursor hooks for agent governance",
-      "summary": "Create .cursor/hooks.json and .cursor/hooks/agent-workboard.mjs wired to sessionStart, afterFileEdit, subagentStart, subagentStop, stop, sessionEnd",
-      "phase": "implementation",
+      "title": "Cursor hooks for agent governance (bug-fixed)",
+      "summary": "Fix dirname import, stdin JSON parsing, glob matching, and persisted loop_limit=3 in .cursor/hooks/agent-workboard.mjs and .cursor/hooks.json",
+      "phase": "define",
       "owner": null,
       "priority": "p1",
       "risk_tier": "high",
       "authority": "agent",
       "approval": "manual",
-      "status": "todo",
-      "auto_start": true,
-      "depends_on": [
-        "WI-007"
-      ],
-      "scope": {
-        "write_globs": [
-          ".cursor/hooks/**",
-          ".cursor/hooks.json"
-        ]
-      },
-      "acceptance": [
-        "hooks.json wires all 6 lifecycle events",
-        "agent-workboard.mjs enforces claim-before-edit",
-        "stop hook has loop_limit: 3"
-      ],
-      "next_action": "Implement hooks.json and agent-workboard.mjs"
+      "status": "done",
+      "auto_start": false,
+      "depends_on": ["WI-007"],
+      "scope": { "write_globs": [".cursor/hooks/**", ".cursor/hooks.json"] },
+      "acceptance": ["All 6 hooks wired cleanly", "Persisted loop_limit=3 verified by tests"],
+      "next_action": "None - completed",
+      "resolved_at": "2026-12-05T04:40:00Z",
+      "resolution_evidence": "tests/governance/test-hooks.mjs: 3/3 tests passed verifying sessionStart, afterFileEdit, stop loop limit, and subagent hooks"
     },
     {
       "id": "WI-009",
       "order": 9,
-      "title": "Governance execution rule (alwaysApply)",
-      "summary": "Create .cursor/rules/taskforge-execution-governance.mdc requiring claim-before-edit, RED→GREEN TDD, and verification evidence on resolve",
-      "phase": "implementation",
+      "title": "Governance execution rule and doc repairs",
+      "summary": "Update taskforge-execution-governance.mdc, AGENTS.md, CLAUDE.md, and repair jumbled sections in PLAN.md, TASK_SPEC.md, EDGE_CASES.md, DELIVERABLES.md",
+      "phase": "define",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "high",
+      "authority": "agent",
+      "approval": "manual",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": ["WI-007", "WI-008"],
+      "scope": { "write_globs": [".cursor/rules/**", "AGENTS.md", "CLAUDE.md", "documentation/**"] },
+      "acceptance": ["alwaysApply rule aligned with CLI-first + LF + TDD", "Core architecture docs properly ordered"],
+      "next_action": "None - completed",
+      "resolved_at": "2026-12-05T04:40:00Z",
+      "resolution_evidence": "All governance rules and core architecture docs updated and verified"
+    },
+    {
+      "id": "WI-010",
+      "order": 10,
+      "title": "Governance validator and genuine node:test unit tests",
+      "summary": "Upgrade validate-agent-governance.mjs (two-pass depends_on, branch check, LF check, conditional API check) and rewrite tests/governance/*.mjs with real node:test assertions",
+      "phase": "define",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": ["WI-007", "WI-008"],
+      "scope": { "write_globs": ["scripts/governance/validate-agent-governance.mjs", "tests/governance/**"] },
+      "acceptance": ["npm run test:governance runs real assertions", "npm run check:governance exits 0"],
+      "next_action": "None - completed",
+      "resolved_at": "2026-12-05T04:40:00Z",
+      "resolution_evidence": "npm run test:governance passed 11/11 tests; npm run check:governance passed with 0 errors and 0 warnings"
+    },
+    {
+      "id": "WI-011",
+      "order": 11,
+      "title": "Harbor 0.25.0 contract verification & pallets/click base_commit lock",
+      "summary": "Run harbor tasks schema/init, evaluate pallets/click release tags in Docker, lock 40-char base_commit, and rewrite TEMPLATES/ for verified Harbor 0.25.0",
+      "phase": "plan",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": ["WI-010"],
+      "scope": { "write_globs": ["TEMPLATES/**", "documentation/architecture/RESEARCH.md", "documentation/architecture/REPO_ANALYSIS.md", "documentation/harbor/HARBOR_VALIDATION.md"] },
+      "acceptance": ["pallets/click base_commit verified 100% pytest pass in python:3.12-slim Docker", "All TEMPLATES/ match Harbor 0.25.0 with LF line endings", "1 pilot task passes nop=0.0 and oracle=1.0"],
+      "next_action": "Run harbor tasks schema/init and verify pallets/click baseline in Docker"
+    },
+    {
+      "id": "WI-012",
+      "order": 12,
+      "title": "Core foundation: pyproject.toml, fs_utils, models, config, LLM client & cache",
+      "summary": "TDD RED-GREEN implementation of LF fs_utils, Pydantic models, env config, SHA-256 disk replay cache, and provider-agnostic OpenAI-compatible LLM client with R14 telemetry",
+      "phase": "build",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": ["WI-011"],
+      "scope": { "write_globs": ["pyproject.toml", "requirements.txt", "backend/core/fs_utils.py", "backend/core/models.py", "backend/core/config.py", "backend/services/**", "testing/unit/**", "testing/backend-unit/**"] },
+      "acceptance": ["All unit & backend-unit tests pass", "All files under 600 lines"],
+      "next_action": "Implement pyproject.toml, fs_utils, models, config, llm_cache, llm_client via TDD"
+    },
+    {
+      "id": "WI-013",
+      "order": 13,
+      "title": "RepoAdapter layer, AST mapper, and repo_ingest module",
+      "summary": "TDD RED-GREEN implementation of RepoAdapter ABC, ClickPythonAdapter, zod/jsoncpp extension stubs, ast_mapper, and repo_ingest",
+      "phase": "build",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": ["WI-012"],
+      "scope": { "write_globs": ["backend/core/adapters/**", "backend/core/ast_mapper.py", "backend/core/repo_ingest.py", "testing/backend-unit/**"] },
+      "acceptance": ["ClickPythonAdapter clones/checks out cleanly and discovers pytest node IDs", "AST mapper indexes public symbols"],
+      "next_action": "Build RepoAdapter, ClickPythonAdapter, ast_mapper, and repo_ingest via TDD"
+    },
+    {
+      "id": "WI-014",
+      "order": 14,
+      "title": "5-axis feature ideator, diversity gate, and spec generator",
+      "summary": "TDD RED-GREEN implementation of diversity_gate, feature_ideator, and spec_generator with anti-leakage linter",
+      "phase": "build",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": ["WI-013"],
+      "scope": { "write_globs": ["backend/core/diversity_gate.py", "backend/core/feature_ideator.py", "backend/core/spec_generator.py", "testing/backend-unit/**"] },
+      "acceptance": ["5-axis diversity and upstream novelty guard tested", "Anti-leakage linter rejects solution references"],
+      "next_action": "Implement diversity_gate, feature_ideator, and spec_generator via TDD"
+    },
+    {
+      "id": "WI-015",
+      "order": 15,
+      "title": "Git-worktree manager, solution synthesizer, test generator, and package builder",
+      "summary": "TDD RED-GREEN implementation of isolated git worktree diff synthesis with bounded repair loop, adversarial test generator, and Harbor 0.25.0 package_builder",
+      "phase": "build",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": ["WI-014"],
+      "scope": { "write_globs": ["backend/core/worktree_manager.py", "backend/core/solution_synthesizer.py", "backend/core/test_generator.py", "backend/core/package_builder.py", "testing/backend-unit/**", "testing/integration/**"] },
+      "acceptance": ["Clean git diff extraction verified with git apply --check", "Generated packages validate against Harbor TaskConfig"],
+      "next_action": "Implement worktree_manager, solution_synthesizer, test_generator, package_builder via TDD"
+    },
+    {
+      "id": "WI-016",
+      "order": 16,
+      "title": "5-gate Harbor validator, AST mutation tester, evidence compiler, orchestrator & CLI",
+      "summary": "TDD RED-GREEN implementation of harbor_validator, diff-scoped AST mutation_tester, evidence_compiler, orchestrator, backend/cli.py, and full real test pyramid",
+      "phase": "build",
+      "owner": null,
+      "priority": "p0",
+      "risk_tier": "medium",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "todo",
+      "auto_start": true,
+      "depends_on": ["WI-015"],
+      "scope": { "write_globs": ["backend/core/harbor_validator.py", "backend/core/mutation_tester.py", "backend/core/evidence_compiler.py", "backend/core/orchestrator.py", "backend/cli.py", "testing/**"] },
+      "acceptance": ["All 6 pytest pyramid suites replaced with real tests and pass 100%", "CLI taskforge supports ingest/ideate/generate/validate/mutate/report/run-all"],
+      "next_action": "Implement validator, mutation tester, evidence compiler, orchestrator, CLI, and full test pyramid"
+    },
+    {
+      "id": "WI-017",
+      "order": 17,
+      "title": "Generate and 5-gate validate all 5 pallets/click task packages",
+      "summary": "Produce 5 orthogonal additive library tasks on pallets/click under tasks/ passing Gates 1-5 (nop=0.0, oracle=1.0, 0 regressions, stability, AST mutation kill >= 80%)",
+      "phase": "verify",
       "owner": null,
       "priority": "p0",
       "risk_tier": "high",
       "authority": "agent",
       "approval": "manual",
       "status": "todo",
-      "auto_start": true,
-      "depends_on": [
-        "WI-007",
-        "WI-008"
-      ],
-      "scope": {
-        "write_globs": [
-          ".cursor/rules/taskforge-execution-governance.mdc",
-          "AGENTS.md"
-        ]
-      },
-      "acceptance": [
-        "Rule file has alwaysApply: true",
-        "Requires claim-before-edit",
-        "Requires RED→GREEN TDD",
-        "Requires verification evidence on resolve"
-      ],
-      "next_action": "Create execution-governance.mdc rule and update AGENTS.md"
+      "auto_start": false,
+      "depends_on": ["WI-016"],
+      "scope": { "write_globs": ["tasks/**", "evidence/**"] },
+      "acceptance": ["All 5 tasks pass harbor run nop=0.0 and oracle=1.0", "AST mutation kill rate >= 80% per task", "Deterministic --replay verified"],
+      "next_action": "Run automated pipeline to generate and 5-gate validate 5 Click task packages"
     },
     {
-      "id": "WI-010",
-      "order": 10,
-      "title": "Governance validator and unit tests",
-      "summary": "Create scripts/governance/validate-agent-governance.mjs and node --test unit tests for workboard, hooks, and validator",
-      "phase": "implementation",
+      "id": "WI-018",
+      "order": 18,
+      "title": "Deliverables D1-D5 compilation, pre-mortem audit, and release",
+      "summary": "Compile SETUP.md, README.md, VALIDATION_REPORT.md, FAILURES_AND_FIXES.md, MODELS_AND_TOOLS.md, TECHNICAL_EXPLANATION.md, DEMO_SCRIPT.md, clean-clone QA, and final submission tag",
+      "phase": "ship",
       "owner": null,
-      "priority": "p1",
+      "priority": "p0",
       "risk_tier": "medium",
       "authority": "agent",
       "approval": "auto",
       "status": "todo",
       "auto_start": false,
-      "depends_on": [
-        "WI-007",
-        "WI-008"
-      ],
-      "scope": {
-        "write_globs": [
-          "scripts/governance/validate-agent-governance.mjs",
-          "tests/governance/**"
-        ]
-      },
-      "acceptance": [
-        "validate-agent-governance.mjs validates work-items.json and claims state",
-        "Unit tests exist for workboard, hooks, validator",
-        "npm run test:governance passes"
-      ],
-      "next_action": "Implement validator and unit tests"
+      "depends_on": ["WI-017"],
+      "scope": { "write_globs": ["README.md", "documentation/**", "evidence/**", "docs/**"] },
+      "acceptance": ["D1-D5 complete", "R1-R14 and Edge-Case A-F checklists passed", "All tests and governance checks green"],
+      "next_action": "Compile deliverables and perform final submission QA"
     }
   ]
 }

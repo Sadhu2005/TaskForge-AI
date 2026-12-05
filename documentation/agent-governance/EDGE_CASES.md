@@ -1,16 +1,15 @@
 # Innodata AI Hackathon — 360° Edge Cases & Risk Mitigation
 
-> **Purpose:** Consolidated edge-case analysis across technical, task-quality, process, and compliance dimensions.  
-> **Use:** Review during every phase; add new cases as they emerge.
+> **Purpose:** Consolidated edge-case pre-mortem across technical, task-quality, process, and compliance dimensions.
+> **Use:** Review at the start of every SDLC stage; verify every mitigation before shipping.
 
 ---
 
 ## How to Use This Document
 
-- Treat each edge case as a **pre-mortem**: assume it will happen, then plan the mitigation.
-- Review the relevant category at the start of each phase.
-- Add new edge cases to this file as they are discovered during implementation.
-- Mark mitigations as ✅ (done) or ⬜ (pending) in your tracking.
+- Treat each edge case as a **pre-mortem**: assume it will occur and engineer deterministic guardrails.
+- Review the relevant category at each SDLC gate.
+- Update mitigations as verified during Stage 6 (`SHIP`).
 
 ---
 
@@ -18,71 +17,81 @@
 
 | # | Edge Case | Impact | Mitigation |
 |---|-----------|--------|------------|
-| T1 | Docker daemon not running / unavailable in judge environment | All Harbor runs fail; null reward | Document Docker requirement; include `docker info` check in setup script; containerize the pipeline itself |
-| T2 | Harbor CLI version != 0.25.x | Validation commands fail or behave unexpectedly | Pin `harbor==0.25.*`; verify `harbor --version` in setup; fail fast on mismatch |
+| T1 | Docker daemon not running / unavailable in judge environment | All Harbor runs fail (`null` reward) | Document Docker prerequisite; check `docker info` in preflight; pin Linux container base images |
+| T2 | Harbor CLI version != `0.25.x` or host Python < `3.12` | `harbor==0.25.0` fails to install or behaves differently | Require Python `>= 3.12` in `.venv` & `SETUP.md`; pin `harbor==0.25.*`; verify `harbor --version` |
+| T3 | `base_commit` repo does not build or existing tests fail | Invalid starting point; violates R3/R6 | Verify 100% `pytest` pass locally & inside clean Docker at release tag **before** generating tasks |
+| T4 | Chosen commit too old / feature already exists upstream | Violates R7 (feature novelty) | Use recent stable release tag; run AST + git history upstream novelty guard |
+| T5 | Reference solution patch fails to apply cleanly | Oracle run fails (`reward != 1.0`) | Synthesize inside isolated `git worktree`, extract genuine `git diff`, verify `git apply --check` |
+| T6 | Regression tests (`pass_to_pass`) fail after oracle applied | Reward forced to `0.0` | Keep all features strictly additive; run full baseline Click suite in `oracle` pass |
+| T7 | Feature tests flaky / non-deterministic | Inconsistent rewards | Run Gate 4 stability check (`k=3` runs); ban timing/random/network dependencies |
+| T8 | Tests require external network or real credentials | Out of scope per security rule R13 | Static AST import linter banning network libraries + offline test execution |
+| T9 | Feature introduces security vulnerability / exploit | Disqualification risk | Restrict ideation strictly to additive CLI library features; static review gate |
+| T10 | Model API rate limits / missing keys | Pipeline stalls during run or judge reproduction | Provider-agnostic OpenAI-compatible client + SHA-256 disk replay cache (`--replay`) + env-var-only keys |
+| T11 | Docker build timeout (esp. C++ jsoncpp) | Validation hangs or returns `null` | Primary target `pallets/click` (`python:3.12-slim`, seconds to build); optimize Dockerfile caching |
+| T12 | Windows CRLF line endings break Linux container scripts | `solve.sh` / `test.sh` fail with `/bin/bash^M` (`null` reward) | Enforce LF in `.gitattributes`, `fs_utils.py`, and `validate-agent-governance.mjs` |
+| T13 | `harbor` installed inside task Dockerfile or wrong `task.toml` schema | Container build fails or Pydantic rejects `task.toml` | Never install `harbor` in task Dockerfile; match exact `harbor==0.25.0` `TaskConfig` (`schema_version = "1.4"`, `[metadata]`) |
 
-## C. Process / Delivery Edge Cases
-
-| # | Edge Case | Impact | Mitigation |
-|---|-----------|--------|------------|
-| P1 | Team member unavailability | Delivery delay | Solo-friendly design; document all decisions; modular pipeline |
-| P2 | Walkthrough demo video fails / poor quality | Deliverable incomplete | Record early (Phase 4–5); keep script short; backup screen-recording tool |
-| P3 | Technical explanation missing model/tool declarations | Documentation non-compliance | Maintain running `MODELS_AND_TOOLS.md`; include in technical explanation |
-| P4 | Submission deadline missed | Disqualification | Work backward from Dec 20 finalist date; internal deadline 1 week early; timebox phases |
-| P5 | Judges run in different standardized Docker env | Reproducibility risk | Test pipeline in clean Docker container; pin all dependency versions; provide exact setup instructions |
-
-## D. Compliance Edge Cases
-
-| # | Edge Case | Impact | Mitigation |
-|---|-----------|--------|------------|
-| C1 | Using Django/Flask/FastAPI/React/Java/Kotlin repo | Disqualified (not permitted) | Strictly use one of the 3 compulsory repos |
-| C2 | Bug-fix task submitted instead of feature | Out of scope | Gate task ideation: "new feature or behaviour change only"; review each task type |
-| C3 | Starting from modified repository | Violates task-origin rule | Always checkout clean `base_commit`; never apply local mods before task generation |
-| C4 | Undeclared model/tool usage | Documentation non-compliance | List every model, agent, and tool used in technical explanation |
-
-## E. Top 10 Risk Register
-
-| Rank | Risk | Probability | Impact | Key Mitigation |
-|------|------|-------------|--------|----------------|
-| 1 | Docker/Harbor environment fails in judge env | Medium | High | Validate in clean container; pin versions; document setup |
-| 2 | Oracle reward < 1.0 due to patch/test issues | Medium | High | Test apply on fresh clone; second-person review |
-| 3 | Task variation deemed superficial | Low | High | Define 5 variation dimensions upfront; pairwise review |
-| 4 | Build too slow (jsoncpp C++) | Medium | Medium | Start with click; optimize Dockerfile caching |
-| 5 | Flaky feature tests | Medium | Medium | Repeat runs; pin seeds; exclude timing tests |
-| 6 | Model API limits | Low | Medium | Cache outputs; offline fallback |
-| 7 | Demo video issues | Low | Medium | Record early; backup tool |
-| 8 | Deadline slip | Low | High | Internal deadline -7 days; timebox phases |
-| 9 | Repo choice mismatch with team skills | Low | Medium | Repo selection matrix; switch early if needed |
-| 10 | Missing validation evidence | Low | Medium | Automate log capture; checklist per task |
-
-## F. Edge-Case Review Cadence
-
-| When | Review |
-|------|--------|
-| Phase 0 (setup) | T1, T2, T3, C1, C3 |
-| Phase 1–2 (task generation) | T4, T5, Q1–Q6, C2 |
-| Phase 3 (validation) | T6–T12, D3 evidence |
-| Phase 4–5 (deliverables) | P1–P5, C4 |
-| Pre-submission | Full A–E review + Top 10 register |
-
-| T3 | base_commit repo does not build or existing tests fail | Invalid starting point; violates requirements | Verify `build + test pass` at the chosen commit **before** generating tasks; prefer release tags |
-| T4 | Chosen commit too old / feature already exists upstream | Violates feature-novelty rule | Check git log / changelog after base_commit; ensure proposed features absent at that commit |
-| T5 | Reference solution patch fails to apply cleanly | Oracle run fails; reward ≠ 1.0 | Generate patch with `git diff` against base_commit; test apply on fresh clone; `git apply --check` |
-| T6 | Regression tests (pass_to_pass) fail after oracle applied | Reward forced to 0.0 | Curate pass_to_pass from existing suite; run in oracle pass; exclude flaky tests |
-| T7 | Feature tests flaky / non-deterministic | Oracle reward < 1.0 or inconsistent | Run feature tests multiple times; pin test order/seeds; exclude timing-dependent tests |
-| T8 | Tests require external network or real credentials | Out of scope (security rule) | Avoid network-dependent tests; use mocks/fixtures; declare no credentials |
-| T9 | Feature is a security vulnerability / exploit | Disqualification risk | Restrict feature ideation to standard feature development; security-review each task |
-| T10 | Model API rate limits / missing keys | Pipeline stalls during ideation/solution gen | Cache LLM outputs; allow offline/manual fallback; declare models in tech doc; keys in env vars only |
-| T11 | Docker build timeout (esp. C++ jsoncpp build) | Validation never completes | Optimize Dockerfile layer caching; set build timeout; prefer click/zod for speed |
-| T12 | Harbor runs inside container; volume/permissions issues | Output logs not accessible | Use `--no-delete -y`; mount output dir; verify out_dir contents after each run |
+---
 
 ## B. Task Quality Edge Cases
 
 | # | Edge Case | Impact | Mitigation |
 |---|-----------|--------|------------|
-| Q1 | Tasks differ only by rewording/renaming | Violates variation strategy | Define 5 distinct variation dimensions; review pairwise |
-| Q2 | instruction.md ambiguous or incomplete | AI being evaluated can't implement correctly | Include context, objective, acceptance criteria, constraints, examples, test commands; second-person review |
-| Q3 | Task too easy or too hard | Poor task quality score | Calibrate via oracle pass rate + estimated effort; target medium difficulty |
-| Q4 | solution/ patch incomplete or incorrect | Oracle reward < 1.0 | Have a second developer implement from instruction.md alone and verify tests pass |
-| Q5 | pass_to_pass missing existing regression tests | Validation matrix invalid | Derive pass_to_pass from repo's actual existing test suite at base_commit; document rationale |
-| Q6 | fail_to_pass doesn't actually test the new feature | Reward metric meaningless | Ensure fail_to_pass tests fail at baseline (nop) and pass at oracle |
+| Q1 | Tasks differ only by rewording/renaming | Violates R5 (variation strategy) | Enforce 5 orthogonal library axes + automated `diversity_gate.py` pairwise check |
+| Q2 | `instruction.md` ambiguous, incomplete, or leaks solution | Evaluated agent fails or evaluation invalid | Spec-first generation + static anti-leakage/completeness linter + blind-read QA |
+| Q3 | Task too trivial or overly broad | Weak benchmark signal | Target medium-complexity additive library capabilities touching clear behavioral invariants |
+| Q4 | `solution/patch.diff` includes test files or unrelated edits | Contaminates oracle / breaks `git apply` | Strip non-`src/` changes in `solution_synthesizer.py`; keep tests exclusively in `tests/` |
+| Q5 | `pass_to_pass` misses regressions | Validation matrix weak | Include verified baseline `pallets/click` pytest suite; any failure forces reward `0.0` |
+| Q6 | `fail_to_pass` tests are tautological / miss bugs | Weak D3 validation evidence | Enforce Gate 2 RED (`nop == 0.0`) + Gate 5 AST Mutation Gate (`>= 80%`, target `100%` kill) |
+
+---
+
+## C. Process / Delivery Edge Cases
+
+| # | Edge Case | Impact | Mitigation |
+|---|-----------|--------|------------|
+| P1 | Scope creep (unused web/auth UI scaffolding) | Misses Dec 13 deadline with 0 tasks | CLI-first YAGNI (`ponytail`); trimmed unused React/FastAPI stubs |
+| P2 | Walkthrough demo video fails / unreadable font | D5 deliverable weak | Script & record early in Stage 5; verify playback + backup copy |
+| P3 | Technical explanation missing model/tool declarations | Violates R14 | Auto-generate `documentation/MODELS_AND_TOOLS.md` from pipeline telemetry |
+| P4 | Submission deadline missed | Disqualification | Internal deadline Dec 13 (7 days before Dec 20 finalist presentation) |
+| P5 | Judges run in different standardized Docker env | Reproducibility failure | Clean-clone verification from `SETUP.md` + deterministic `--replay` mode |
+
+---
+
+## D. Compliance Edge Cases
+
+| # | Edge Case | Impact | Mitigation |
+|---|-----------|--------|------------|
+| C1 | Using forbidden target repo (Django/Flask/FastAPI/React/Java/Kotlin) | Disqualified | Strictly target `pallets/click` from compulsory list |
+| C2 | Bug-fix task or PR-reversal submitted instead of novel feature | Out of scope / violates R6–R7 | Anti-bugfix classifier + upstream novelty check; no PR reversal |
+| C3 | Starting from modified repository | Violates R6 | Always clone clean upstream `base_commit`; reject dirty worktrees |
+| C4 | Undeclared model/tool usage or committed API keys | Non-compliance / security breach | Env-var-only keys, `.gitignore` `.env`, auto-emitted R14 declarations |
+
+---
+
+## E. Top 10 Risk Register
+
+| Rank | Risk | Probability | Impact | Key Mitigation |
+|------|------|-------------|--------|----------------|
+| 1 | Docker/Harbor environment failure in judge env | Medium | High | Pin `harbor==0.25.*` & `python:3.12-slim`; test in clean container |
+| 2 | Oracle reward < 1.0 due to patch/test drift | Medium | High | Isolated `git worktree` `git diff` + `git apply --check` |
+| 3 | Windows CRLF breaking container shell scripts | High | High | `.gitattributes` + `fs_utils.py` LF enforcement + validator gate |
+| 4 | Superficial task variations | Low | High | 5 orthogonal axes + `diversity_gate.py` |
+| 5 | Weak feature tests surviving mutation testing | Medium | High | Automated AST mutation gate (`>= 80%` kill) + test-hardening loop |
+| 6 | Flaky feature tests | Low | Medium | 3x stability gate; deterministic mocks/fixtures only |
+| 7 | Model API rate limits | Medium | Medium | Provider-agnostic client + SHA-256 disk replay cache |
+| 8 | Scope drift delaying core tasks | High | High | Strict CLI-first YAGNI; core factory before any extras |
+| 9 | Missing validation logs or R14 declarations | Low | High | Automated `evidence_compiler.py` |
+| 10 | Demo video / deadline slip | Low | High | Dec 13 internal deadline + early recording |
+
+---
+
+## F. Edge-Case Review Cadence
+
+| SDLC Stage | Focus Checklist |
+|------------|-----------------|
+| Stage 1–2 (DEFINE & PLAN) | T1, T2, T3, T12, T13, C1, C3, P1 |
+| Stage 3 (BUILD) | T5, T8, T10, T12, Q1–Q6, C2 |
+| Stage 4 (VERIFY) | T4, T6, T7, T9, T11, Q6, D3 evidence |
+| Stage 5 (REVIEW) | P2–P5, C4, D1–D5 completeness |
+| Stage 6 (SHIP) | Full A–E pre-mortem + secret/600-line/CI audit |

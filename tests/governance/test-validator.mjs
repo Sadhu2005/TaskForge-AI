@@ -1,26 +1,18 @@
+import { describe, it, afterEach } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { validateGovernance } from '../../scripts/governance/validate-agent-governance.mjs';
 
-const TEST_DIR = join(process.cwd(), 'tests', 'governance', '.tmp-validator');
-const TEST_WORK_ITEMS = join(TEST_DIR, 'work-items.json');
-
-function setupTestEnv(items = []) {
-  rmSync(TEST_DIR, { recursive: true, force: true });
-  mkdirSync(TEST_DIR, { recursive: true });
-  writeFileSync(TEST_WORK_ITEMS, JSON.stringify({ project: 'test', version: '1.0.0', items, integrator: null }, null, 2));
-}
-
-function readTestJson(path) {
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
+let activeTempDir = null;
 
 function makeItem(id, overrides = {}) {
   return {
     id,
     order: overrides.order ?? 1,
-    title: overrides.title ?? `Test Item ${id}`,
-    summary: 'Test summary',
+    title: overrides.title ?? `Item ${id}`,
+    summary: 'Summary',
     phase: 'setup',
     owner: null,
     priority: 'p0',
@@ -30,74 +22,66 @@ function makeItem(id, overrides = {}) {
     status: 'todo',
     auto_start: false,
     depends_on: [],
-    scope: { write_globs: ['test/**'] },
-    acceptance: ['Test acceptance'],
-    next_action: 'Test action',
-    ...overrides
+    scope: { write_globs: ['backend/**'] },
+    acceptance: ['ok'],
+    next_action: 'run',
+    ...overrides,
   };
 }
 
-export async function testValidWorkItems(t) {
-  const items = [makeItem('WI-V1')];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  assert.strictEqual(data.items.length, 1);
-  assert.strictEqual(data.items[0].id, 'WI-V1');
-  
-  t.ok(true, 'Valid work items parse correctly');
+function createValidatorFixture(items) {
+  const dir = join(tmpdir(), `tf-val-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  mkdirSync(join(dir, 'governance'), { recursive: true });
+  writeFileSync(
+    join(dir, 'governance', 'work-items.json'),
+    JSON.stringify({ project: 'TaskForge-Test', version: '1.0.0', items, integrator: null }, null, 2) + '\n'
+  );
+  activeTempDir = dir;
+  return dir;
 }
 
-export async function testMissingRequiredField(t) {
-  const items = [{
-    id: 'WI-V2',
-    title: 'Missing fields',
-    // missing order, status, etc.
-  }];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const item = data.items[0];
-  assert.ok(!item.order, 'Order should be missing');
-  assert.ok(!item.status, 'Status should be missing');
-  
-  t.ok(true, 'Missing required fields detected');
-}
+afterEach(() => {
+  if (activeTempDir) {
+    rmSync(activeTempDir, { recursive: true, force: true });
+    activeTempDir = null;
+  }
+});
 
-export async function testInvalidStatus(t) {
-  const items = [makeItem('WI-V3', { status: 'invalid-status' })];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const validStatuses = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
-  assert.ok(!validStatuses.includes(data.items[0].status), 'Status should be invalid');
-  
-  t.ok(true, 'Invalid status detected');
-}
+describe('Governance validator (validate-agent-governance.mjs)', () => {
+  it('passes valid work items including forward-ordered dependencies and valid branch name', () => {
+    const root = createValidatorFixture([
+      makeItem('WI-002', { order: 2, depends_on: ['WI-001'] }),
+      makeItem('WI-001', { order: 1, depends_on: [] }),
+    ]);
 
-export async function testDuplicateIds(t) {
-  const items = [
-    makeItem('WI-DUP'),
-    makeItem('WI-DUP'),
-  ];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const ids = data.items.map((i) => i.id);
-  const uniqueIds = new Set(ids);
-  assert.ok(uniqueIds.size < ids.length, 'Should have duplicate IDs');
-  
-  t.ok(true, 'Duplicate IDs detected');
-}
+    const res = validateGovernance(root, { silent: true, branch: 'feature/backend-core-pipeline' });
+    assert.strictEqual(res.errors.length, 0);
+  });
 
-export async function testMissingDependency(t) {
-  const items = [makeItem('WI-V4', { depends_on: ['NONEXISTENT'] })];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const item = data.items[0];
-  const allIds = data.items.map((i) => i.id);
-  assert.ok(!allIds.includes('NONEXISTENT'), 'Dependency should not exist');
-  
-  t.ok(true, 'Missing dependency detected');
-}
+  it('fails on duplicate IDs, invalid status, missing dependencies, and bad branch names', () => {
+    const root = createValidatorFixture([
+      makeItem('WI-001', { order: 1, status: 'bogus', depends_on: ['WI-999'] }),
+      makeItem('WI-001', { order: 1 }),
+    ]);
+
+    const res = validateGovernance(root, { silent: true, branch: 'badbranch' });
+    assert.ok(res.errors.some((e) => e.includes('Duplicate item id')));
+    assert.ok(res.errors.some((e) => e.includes("invalid status 'bogus'")));
+    assert.ok(res.errors.some((e) => e.includes('depends_on WI-999 does not exist')));
+    assert.ok(res.errors.some((e) => e.includes("Branch 'badbranch'")));
+  });
+
+  it('detects files exceeding 600 lines and CRLF line endings in shell scripts', () => {
+    const root = createValidatorFixture([makeItem('WI-001')]);
+    mkdirSync(join(root, 'backend'), { recursive: true });
+    mkdirSync(join(root, 'TEMPLATES'), { recursive: true });
+
+    const oversized = Array.from({ length: 605 }, (_, i) => `x_${i} = ${i}`).join('\n') + '\n';
+    writeFileSync(join(root, 'backend', 'huge.py'), oversized, 'utf8');
+    writeFileSync(join(root, 'TEMPLATES', 'solve.sh.template'), '#!/bin/bash\r\necho hi\r\n', 'utf8');
+
+    const res = validateGovernance(root, { silent: true, branch: 'main' });
+    assert.ok(res.errors.some((e) => e.includes('File exceeds 600 lines')));
+    assert.ok(res.errors.some((e) => e.includes('CRLF line endings detected')));
+  });
+});

@@ -1,19 +1,20 @@
+import { describe, it, afterEach } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import {
+  cmdClaim,
+  cmdClaimNext,
+  cmdResolve,
+  cmdTransition,
+  cmdDesignateIntegrator,
+  cmdRender,
+  cmdCheck,
+} from '../../scripts/governance/workboard.mjs';
+import { pathMatchesGlob, globsOverlap } from '../../scripts/governance/workboard-lib.mjs';
 
-const TEST_DIR = join(process.cwd(), 'tests', 'governance', '.tmp-test');
-const TEST_WORK_ITEMS = join(TEST_DIR, 'work-items.json');
-
-function setupTestEnv(items = [], claims = { claims: {}, session_id: 'test', started_at: '2026-01-01T00:00:00Z' }) {
-  rmSync(TEST_DIR, { recursive: true, force: true });
-  mkdirSync(TEST_DIR, { recursive: true });
-  writeFileSync(TEST_WORK_ITEMS, JSON.stringify({ project: 'test', version: '1.0.0', items, integrator: null }, null, 2));
-}
-
-function readTestJson(path) {
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
+let activeTempDir = null;
 
 function makeItem(id, overrides = {}) {
   return {
@@ -30,146 +31,97 @@ function makeItem(id, overrides = {}) {
     status: 'todo',
     auto_start: false,
     depends_on: [],
-    scope: { write_globs: ['test/**'] },
+    scope: { write_globs: ['backend/**'] },
     acceptance: ['Test acceptance'],
     next_action: 'Test action',
-    ...overrides
+    ...overrides,
   };
 }
 
-export async function testClaimValidItem(t) {
-  const item = makeItem('WI-T1');
-  setupTestEnv([item]);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const found = data.items.find((i) => i.id === 'WI-T1');
-  assert.ok(found, 'Item should exist');
-  assert.strictEqual(found.status, 'todo', 'Item should be todo initially');
-  
-  found.status = 'claimed';
-  found.owner = 'test-agent';
-  writeFileSync(TEST_WORK_ITEMS, JSON.stringify(data, null, 2));
-  
-  const updated = readTestJson(TEST_WORK_ITEMS);
-  const claimed = updated.items.find((i) => i.id === 'WI-T1');
-  assert.strictEqual(claimed.status, 'claimed', 'Item should be claimed');
-  assert.strictEqual(claimed.owner, 'test-agent', 'Owner should be set');
-  
-  t.ok(true, 'Claim valid item works');
-}
-
-export async function testClaimAlreadyDoneItem(t) {
-  const item = makeItem('WI-T2', { status: 'done' });
-  setupTestEnv([item]);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const found = data.items.find((i) => i.id === 'WI-T2');
-  assert.strictEqual(found.status, 'done', 'Item should be done, cannot claim');
-  
-  t.ok(true, 'Cannot claim done item');
-}
-
-export async function testTransitionStatus(t) {
-  const item = makeItem('WI-T3');
-  setupTestEnv([item]);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const found = data.items.find((i) => i.id === 'WI-T3');
-  found.status = 'in_progress';
-  writeFileSync(TEST_WORK_ITEMS, JSON.stringify(data, null, 2));
-  
-  const updated = readTestJson(TEST_WORK_ITEMS);
-  const transitioned = updated.items.find((i) => i.id === 'WI-T3');
-  assert.strictEqual(transitioned.status, 'in_progress', 'Status should transition');
-  
-  t.ok(true, 'Transition status works');
-}
-
-export async function testResolveWithEvidence(t) {
-  const item = makeItem('WI-T4', { status: 'claimed', owner: 'test-agent' });
-  setupTestEnv([item]);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const found = data.items.find((i) => i.id === 'WI-T4');
-  assert.strictEqual(found.status, 'claimed', 'Item should be claimed');
-  
-  found.status = 'done';
-  found.resolution_evidence = 'All tests passed';
-  writeFileSync(TEST_WORK_ITEMS, JSON.stringify(data, null, 2));
-  
-  const updated = readTestJson(TEST_WORK_ITEMS);
-  const resolved = updated.items.find((i) => i.id === 'WI-T4');
-  assert.strictEqual(resolved.status, 'done', 'Item should be resolved');
-  assert.strictEqual(resolved.resolution_evidence, 'All tests passed', 'Evidence should be recorded');
-  
-  t.ok(true, 'Resolve with evidence works');
-}
-
-export async function testAutoStartFilter(t) {
-  const items = [
-    makeItem('WI-A1', { auto_start: true, risk_tier: 'low', authority: 'agent', status: 'todo', depends_on: [], order: 1 }),
-    makeItem('WI-A2', { auto_start: true, risk_tier: 'high', authority: 'agent', status: 'todo', depends_on: [], order: 2 }),
-    makeItem('WI-A3', { auto_start: false, risk_tier: 'low', authority: 'agent', status: 'todo', depends_on: [], order: 3 }),
-    makeItem('WI-A4', { auto_start: true, risk_tier: 'low', authority: 'integrator', status: 'todo', depends_on: [], order: 4 }),
-  ];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const safeCandidates = data.items.filter(
-    (i) =>
-      i.auto_start &&
-      i.status === 'todo' &&
-      i.authority === 'agent' &&
-      (i.risk_tier === 'low' || i.risk_tier === 'medium')
+function createFixture(items, integrator = null) {
+  const dir = join(tmpdir(), `tf-wb-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+  mkdirSync(join(dir, 'governance'), { recursive: true });
+  writeFileSync(
+    join(dir, 'governance', 'work-items.json'),
+    JSON.stringify({ project: 'TaskForge-Test', version: '1.0.0', items, integrator }, null, 2) + '\n'
   );
-  
-  assert.strictEqual(safeCandidates.length, 1, 'Only WI-A1 should be safe auto_start');
-  assert.strictEqual(safeCandidates[0].id, 'WI-A1', 'Should be WI-A1');
-  
-  t.ok(true, 'Auto-start filter works');
+  activeTempDir = dir;
+  return dir;
 }
 
-export async function testDependencyBlocking(t) {
-  const items = [
-    makeItem('WI-D1', { status: 'todo', depends_on: [], order: 1 }),
-    makeItem('WI-D2', { status: 'todo', depends_on: ['WI-D1'], order: 2 }),
-  ];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const d1 = data.items.find((i) => i.id === 'WI-D1');
-  const d2 = data.items.find((i) => i.id === 'WI-D2');
-  
-  assert.strictEqual(d1.depends_on.length, 0, 'D1 has no dependencies');
-  
-  const d1Done = data.items.find((i) => i.id === 'WI-D1').status === 'done';
-  assert.strictEqual(d1Done, false, 'D1 is not done, so D2 is blocked');
-  
-  t.ok(true, 'Dependency blocking works');
-}
+afterEach(() => {
+  if (activeTempDir) {
+    rmSync(activeTempDir, { recursive: true, force: true });
+    activeTempDir = null;
+  }
+});
 
-export async function testWriteGlobConflict(t) {
-  const items = [
-    makeItem('WI-C1', { scope: { write_globs: ['backend/api/**'] }, order: 1 }),
-    makeItem('WI-C2', { scope: { write_globs: ['backend/api/v1/**'] }, order: 2 }),
-  ];
-  setupTestEnv(items);
-  
-  const data = readTestJson(TEST_WORK_ITEMS);
-  const c1 = data.items.find((i) => i.id === 'WI-C1');
-  const c2 = data.items.find((i) => i.id === 'WI-C2');
-  
-  const c1Globs = c1.scope.write_globs;
-  const c2Globs = c2.scope.write_globs;
-  const overlapping = c1Globs.filter((g) =>
-    c2Globs.some((cg) =>
-      g === cg ||
-      (g.endsWith('/**') && cg.startsWith(g.slice(0, -3))) ||
-      (cg.endsWith('/**') && g.startsWith(cg.slice(0, -3)))
-    )
-  );
-  
-  assert.strictEqual(overlapping.length, 1, 'Should detect overlap between backend/api/** and backend/api/v1/**');
-  
-  t.ok(true, 'Write glob conflict detection works');
-}
+describe('workboard CLI and library', () => {
+  it('claims, transitions, and resolves a valid item with evidence', () => {
+    const root = createFixture([makeItem('WI-101')]);
+    const claimed = cmdClaim('WI-101', 'agent-alpha', root);
+    assert.strictEqual(claimed.status, 'claimed');
+    assert.strictEqual(claimed.owner, 'agent-alpha');
+
+    const transitioned = cmdTransition('WI-101', 'in_progress', root);
+    assert.strictEqual(transitioned.status, 'in_progress');
+
+    assert.throws(() => cmdResolve('WI-101', '', root), /Verification evidence required/);
+
+    const resolved = cmdResolve('WI-101', 'pytest passed: 10/10', root);
+    assert.strictEqual(resolved.status, 'done');
+    assert.strictEqual(resolved.owner, null);
+    assert.strictEqual(resolved.resolution_evidence, 'pytest passed: 10/10');
+  });
+
+  it('rejects claiming blocked, already-done, or write_glob-conflicting items', () => {
+    const root = createFixture([
+      makeItem('WI-201', { order: 1, scope: { write_globs: ['backend/**'] } }),
+      makeItem('WI-202', { order: 2, depends_on: ['WI-201'], scope: { write_globs: ['testing/**'] } }),
+      makeItem('WI-203', { order: 3, scope: { write_globs: ['backend/core/**'] } }),
+      makeItem('WI-204', { order: 4, status: 'done', scope: { write_globs: ['docs/**'] } }),
+    ]);
+
+    assert.throws(() => cmdClaim('WI-202', 'agent-1', root), /blocked by dependencies/);
+    assert.throws(() => cmdClaim('WI-204', 'agent-1', root), /cannot claim/);
+
+    cmdClaim('WI-201', 'agent-1', root);
+    assert.throws(() => cmdClaim('WI-203', 'agent-2', root), /write_globs conflict/);
+  });
+
+  it('enforces integrator requirement for manual approval and claims next safe auto_start item', () => {
+    const root = createFixture([
+      makeItem('WI-301', { order: 1, auto_start: true, risk_tier: 'high', approval: 'manual' }),
+      makeItem('WI-302', { order: 2, auto_start: true, risk_tier: 'medium', approval: 'auto' }),
+    ]);
+
+    assert.throws(() => cmdClaim('WI-301', 'agent-1', root), /no integrator is designated/);
+    const next = cmdClaimNext('agent-1', root);
+    assert.strictEqual(next.id, 'WI-302');
+
+    cmdDesignateIntegrator('lead-agent', root);
+    cmdResolve('WI-302', 'verified', root);
+    const manual = cmdClaim('WI-301', 'agent-1', root);
+    assert.strictEqual(manual.id, 'WI-301');
+  });
+
+  it('renders clean multiline markdown without literal backslash-n and passes check', () => {
+    const root = createFixture([makeItem('WI-401', { order: 1, auto_start: true })]);
+    const { dashboardPath, markdown } = cmdRender(root);
+    assert.ok(markdown.includes('\n'), 'Dashboard should contain real newlines');
+    assert.ok(!markdown.includes('\\n'), 'Dashboard must not contain literal \\n');
+    const diskText = readFileSync(dashboardPath, 'utf8');
+    assert.strictEqual(diskText, markdown);
+
+    const checkResult = cmdCheck(root);
+    assert.strictEqual(checkResult.errors, 0);
+  });
+
+  it('matches Windows and POSIX paths accurately against globs', () => {
+    assert.ok(pathMatchesGlob('backend\\core\\models.py', 'backend/**'));
+    assert.ok(pathMatchesGlob('scripts/governance/workboard.mjs', 'scripts/governance/*.mjs'));
+    assert.ok(!pathMatchesGlob('testing/unit/test_a.py', 'backend/**'));
+    assert.deepStrictEqual(globsOverlap(['backend/**'], ['backend/core/**']), ['backend/**']);
+    assert.deepStrictEqual(globsOverlap(['backend/**'], ['testing/**']), []);
+  });
+});

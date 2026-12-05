@@ -3,121 +3,73 @@
  * TaskForge-AI Cursor Hooks — Agent Workboard Enforcement
  *
  * Lifecycle events wired via .cursor/hooks.json:
- *   sessionStart      - Check unfinished claimed work, claim next safe item
- *   afterFileEdit     - Track edits outside claimed write_globs (warn/error)
- *   subagentStart     - Verify subagent governance compliance
- *   subagentStop      - Verify subagent completed claimed work
- *   stop              - loop_limit: 3, continue claimed work or claim next safe item
- *   sessionEnd        - Finalize session, write dashboard
+ *   sessionStart   - Check unfinished claimed work or auto-claim next safe item
+ *   afterFileEdit  - Track edits outside claimed write_globs
+ *   subagentStart  - Log subagent governance compliance start
+ *   subagentStop   - Verify subagent completed claimed work
+ *   stop           - Persisted loop_limit: 3 enforcement across invocations
+ *   sessionEnd     - Finalize session and reset loop state
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, resolve } from 'path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'fs';
+import { dirname, relative } from 'path';
+import { fileURLToPath } from 'url';
+import {
+  resolvePaths,
+  readJson,
+  writeJson,
+  nowIso,
+  getActiveClaims,
+  getSafeAutoStartCandidates,
+  pathMatchesAnyGlob,
+} from '../../scripts/governance/workboard-lib.mjs';
 
-const PROJECT_ROOT = resolve(process.cwd());
-const CLAIMS_DIR = join(PROJECT_ROOT, '.taskforge-ai');
-const CLAIMS_PATH = join(CLAIMS_DIR, 'claims.json');
-const WORK_ITEMS_PATH = join(PROJECT_ROOT, 'governance', 'work-items.json');
-const HOOK_LOG_PATH = join(CLAIMS_DIR, 'hook-log.jsonl');
+export const LOOP_LIMIT = 3;
 
-const LOOP_LIMIT = 3;
-
-function readJson(path) {
-  if (!existsSync(path)) return null;
-  return JSON.parse(readFileSync(path, 'utf8'));
+function appendLog(entry, projectRoot) {
+  const { claimsDir, hookLogPath } = resolvePaths(projectRoot);
+  mkdirSync(claimsDir, { recursive: true });
+  const record = { timestamp: nowIso(), ...entry };
+  appendFileSync(hookLogPath, JSON.stringify(record) + '\n', 'utf8');
 }
 
-function writeJson(path, data) {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, JSON.stringify(data, null, 2) + '\n', 'utf8');
+function readHookState(projectRoot) {
+  const { hookStatePath } = resolvePaths(projectRoot);
+  return readJson(hookStatePath) || { loop_count: 0 };
 }
 
-function nowIso() {
-  return new Date().toISOString();
+function writeHookState(state, projectRoot) {
+  const { hookStatePath } = resolvePaths(projectRoot);
+  mkdirSync(dirname(hookStatePath), { recursive: true });
+  writeJson(hookStatePath, state);
 }
 
-function getActiveClaims(claims) {
-  return Object.entries(claims.claims || {}).filter(
-    ([, claim]) => claim.status === 'claimed' || claim.status === 'in_progress'
-  );
+function normalizeRelPath(filePath, root) {
+  if (!filePath) return '';
+  const rel = filePath.startsWith(root) ? relative(root, filePath) : filePath;
+  return rel.replace(/\\/g, '/').replace(/^\.\//, '');
 }
 
-function isItemUnblocked(item, items) {
-  if (!item.depends_on || item.depends_on.length === 0) return true;
-  return item.depends_on.every((depId) => {
-    const dep = items.find((i) => i.id === depId);
-    return dep && dep.status === 'done';
-  });
-}
-
-function pathMatchesGlob(filePath, glob) {
-  const normalized = filePath.replace(/\\/g, '/');
-  let regex = '';
-  for (let i = 0; i < glob.length; i++) {
-    if (glob[i] === '*' && glob[i + 1] === '*') {
-      regex += '.*';
-      i += 2;
-      if (glob[i] === '/') i++;
-    } else if (glob[i] === '*') {
-      regex += '[^/]*';
-      i++;
-    } else if ('.+^${}()|[]\\'.includes(glob[i])) {
-      regex += '\\' + glob[i];
-      i++;
-    } else {
-      regex += glob[i];
-    }
-  }
-  return new RegExp(`^${regex}$`).test(normalized);
-}
-
-function pathMatchesAnyGlob(filePath, globs) {
-  return globs.some((g) => pathMatchesGlob(filePath, g));
-}
-
-let loopCount = 0;
-
-function appendLog(entry) {
-  mkdirSync(CLAIMS_DIR, { recursive: true });
-  try {
-    const existing = readJson(HOOK_LOG_PATH) || [];
-    existing.push(entry);
-    writeFileSync(HOOK_LOG_PATH, existing.map((e) => JSON.stringify(e)).join('\n') + '\n');
-  } catch {
-    writeFileSync(HOOK_LOG_PATH, JSON.stringify(entry) + '\n');
-  }
-}
-
-function onSessionStart(agentName) {
-  const claims = readJson(CLAIMS_PATH) || { claims: {}, session_id: null, started_at: null };
+export function onSessionStart(payload = {}, projectRoot) {
+  const agentName = payload.agent_name || payload.agent || 'cursor-agent';
+  const { claimsPath, workItemsPath } = resolvePaths(projectRoot);
+  const claims = readJson(claimsPath) || { claims: {}, session_id: null, started_at: null };
   claims.session_id = claims.session_id || `session-${Date.now()}`;
   claims.started_at = claims.started_at || nowIso();
-  writeJson(CLAIMS_PATH, claims);
+  writeJson(claimsPath, claims);
+  writeHookState({ loop_count: 0 }, projectRoot);
 
   const activeClaims = getActiveClaims(claims);
   if (activeClaims.length > 0) {
-    console.log(`[sessionStart] Agent ${agentName} resuming ${activeClaims.length} active claim(s):`);
-    for (const [id] of activeClaims) {
-      console.log(`  - ${id}`);
-    }
-    appendLog({ event: 'sessionStart', agent: agentName, active_claims: activeClaims.map(([id]) => id) });
-    return { resume: true, activeClaims };
+    appendLog({ event: 'sessionStart', agent: agentName, active_claims: activeClaims.map(([id]) => id) }, projectRoot);
+    return { resume: true, activeClaims: activeClaims.map(([id]) => id) };
   }
 
-  const items = readJson(WORK_ITEMS_PATH)?.items || [];
-  const candidates = items.filter(
-    (i) =>
-      i.auto_start &&
-      i.status === 'todo' &&
-      isItemUnblocked(i, items) &&
-      i.authority === 'agent' &&
-      (i.risk_tier === 'low' || i.risk_tier === 'medium')
-  );
-
+  const workData = readJson(workItemsPath);
+  const items = workData?.items || [];
+  const candidates = getSafeAutoStartCandidates(items);
   if (candidates.length > 0) {
-    candidates.sort((a, b) => a.order - b.order);
     const next = candidates[0];
-    console.log(`[sessionStart] No active claims. Auto-claiming ${next.id}: ${next.title}`);
     claims.claims = claims.claims || {};
     claims.claims[next.id] = {
       claimed_by: agentName,
@@ -127,20 +79,25 @@ function onSessionStart(agentName) {
     };
     next.status = 'claimed';
     next.owner = agentName;
-    writeJson(WORK_ITEMS_PATH, { ...readJson(WORK_ITEMS_PATH), items });
-    writeJson(CLAIMS_PATH, claims);
-    appendLog({ event: 'sessionStart', agent: agentName, auto_claimed: next.id });
+    writeJson(workItemsPath, { ...workData, items });
+    writeJson(claimsPath, claims);
+    appendLog({ event: 'sessionStart', agent: agentName, auto_claimed: next.id }, projectRoot);
     return { resume: false, autoClaimed: next.id };
   }
 
-  console.log(`[sessionStart] No active claims and no safe auto_start items available.`);
-  appendLog({ event: 'sessionStart', agent: agentName, auto_claimed: null });
+  appendLog({ event: 'sessionStart', agent: agentName, auto_claimed: null }, projectRoot);
   return { resume: false, autoClaimed: null };
 }
 
-function onAfterFileEdit(filePath, agentName, claimedItemIds) {
-  const claims = readJson(CLAIMS_PATH) || { claims: {} };
-  const items = readJson(WORK_ITEMS_PATH)?.items || [];
+export function onAfterFileEdit(payload = {}, projectRoot) {
+  const { root, claimsPath, workItemsPath } = resolvePaths(projectRoot);
+  const rawFilePath = payload.file_path || payload.path || '';
+  const filePath = normalizeRelPath(rawFilePath, root);
+  const agentName = payload.agent_name || payload.agent || 'cursor-agent';
+  const claimedItemIds = payload.claimed_item_ids || [];
+
+  const claims = readJson(claimsPath) || { claims: {} };
+  const items = readJson(workItemsPath)?.items || [];
 
   const claimedGlobs = [];
   for (const id of claimedItemIds) {
@@ -149,7 +106,11 @@ function onAfterFileEdit(filePath, agentName, claimedItemIds) {
       claimedGlobs.push(...(claim.write_globs || []));
     }
   }
-
+  for (const [, claim] of getActiveClaims(claims)) {
+    if (!agentName || claim.claimed_by === agentName) {
+      claimedGlobs.push(...(claim.write_globs || []));
+    }
+  }
   for (const item of items) {
     if ((item.status === 'claimed' || item.status === 'in_progress') && item.owner === agentName) {
       claimedGlobs.push(...(item.scope?.write_globs || []));
@@ -157,107 +118,79 @@ function onAfterFileEdit(filePath, agentName, claimedItemIds) {
   }
 
   const violations = [];
-  if (claimedGlobs.length > 0 && !pathMatchesAnyGlob(filePath, claimedGlobs)) {
-    violations.push({
-      file: filePath,
-      claimed_globs: claimedGlobs,
-      agent: agentName,
-    });
+  if (filePath && claimedGlobs.length > 0 && !pathMatchesAnyGlob(filePath, claimedGlobs)) {
+    violations.push({ file: filePath, claimed_globs: [...new Set(claimedGlobs)], agent: agentName });
   }
 
   if (violations.length > 0) {
-    const msg = `[afterFileEdit] WARNING: Edit to ${filePath} is outside claimed write_globs.`;
-    console.error(msg);
-    appendLog({ event: 'afterFileEdit', agent: agentName, file: filePath, violation: true, claimed_globs: claimedGlobs });
+    appendLog(
+      { event: 'afterFileEdit', agent: agentName, file: filePath, violation: true, claimed_globs: violations[0].claimed_globs },
+      projectRoot
+    );
     return { allowed: false, violations };
   }
 
-  appendLog({ event: 'afterFileEdit', agent: agentName, file: filePath, violation: false });
+  appendLog({ event: 'afterFileEdit', agent: agentName, file: filePath, violation: false }, projectRoot);
   return { allowed: true, violations: [] };
 }
 
-function onSubagentStart(subagentName, taskDescription) {
-  const claims = readJson(CLAIMS_PATH) || { claims: {} };
-  const activeClaims = getActiveClaims(claims);
+export function onSubagentStart(payload = {}, projectRoot) {
+  const subagentName = payload.subagent_name || payload.subagent || 'subagent';
+  const taskDescription = payload.task || payload.task_description || '';
+  const { claimsPath } = resolvePaths(projectRoot);
+  const claims = readJson(claimsPath) || { claims: {} };
+  const activeClaims = getActiveClaims(claims).map(([id]) => id);
 
-  console.log(`[subagentStart] Subagent ${subagentName} starting: ${taskDescription}`);
-  console.log(`  Active claims: ${activeClaims.length}`);
-
-  appendLog({
-    event: 'subagentStart',
-    subagent: subagentName,
-    task: taskDescription,
-    active_claims: activeClaims.map(([id]) => id),
-  });
-
+  appendLog({ event: 'subagentStart', subagent: subagentName, task: taskDescription, active_claims: activeClaims }, projectRoot);
   return { activeClaims };
 }
 
-function onSubagentStop(subagentName, completedItemIds) {
-  const claims = readJson(CLAIMS_PATH) || { claims: {} };
-  const items = readJson(WORK_ITEMS_PATH)?.items || [];
+export function onSubagentStop(payload = {}, projectRoot) {
+  const subagentName = payload.subagent_name || payload.subagent || 'subagent';
+  const completedItemIds = payload.completed_item_ids || [];
+  const { claimsPath, workItemsPath } = resolvePaths(projectRoot);
+  const claims = readJson(claimsPath) || { claims: {} };
+  const items = readJson(workItemsPath)?.items || [];
 
   let allResolved = true;
   for (const id of completedItemIds) {
     const claim = claims.claims?.[id];
-    if (!claim || (claim.status !== 'claimed' && claim.status !== 'in_progress')) {
-      console.warn(`[subagentStop] Subagent ${subagentName} completed ${id} but it was not claimed`);
-      allResolved = false;
-      continue;
-    }
-
     const item = items.find((i) => i.id === id);
-    if (!item || item.status !== 'done') {
-      console.warn(`[subagentStop] Subagent ${subagentName} completed ${id} but item status is '${item?.status ?? 'unknown'}'`);
+    if (!claim || !item || item.status !== 'done') {
       allResolved = false;
     }
   }
 
-  appendLog({
-    event: 'subagentStop',
-    subagent: subagentName,
-    completed_items: completedItemIds,
-    all_resolved: allResolved,
-  });
-
-  console.log(`[subagentStop] Subagent ${subagentName} finished. All resolved: ${allResolved}`);
+  appendLog({ event: 'subagentStop', subagent: subagentName, completed_items: completedItemIds, all_resolved: allResolved }, projectRoot);
   return { allResolved };
 }
 
-function onStop(agentName, reason) {
-  loopCount++;
+export function onStop(payload = {}, projectRoot) {
+  const agentName = payload.agent_name || payload.agent || 'cursor-agent';
+  const reason = payload.reason || 'completed';
+  const { claimsPath, workItemsPath } = resolvePaths(projectRoot);
 
-  const claims = readJson(CLAIMS_PATH) || { claims: {} };
-  const items = readJson(WORK_ITEMS_PATH)?.items || [];
+  const state = readHookState(projectRoot);
+  state.loop_count = (state.loop_count || 0) + 1;
+  writeHookState(state, projectRoot);
+
+  if (state.loop_count >= LOOP_LIMIT) {
+    onSessionEnd({ agent_name: agentName }, projectRoot);
+    return { stop: true, loop_limit_reached: true, loop_count: state.loop_count };
+  }
+
+  const claims = readJson(claimsPath) || { claims: {} };
   const activeClaims = getActiveClaims(claims);
-
-  console.log(`[stop] Loop count: ${loopCount}/${LOOP_LIMIT}. Reason: ${reason}`);
-
-  if (loopCount >= LOOP_LIMIT) {
-    console.log(`[stop] Loop limit ${LOOP_LIMIT} reached. Finalizing session.`);
-    onSessionEnd(agentName);
-    return { stop: true, loop_limit_reached: true };
-  }
-
   if (activeClaims.length > 0) {
-    console.log(`[stop] Continuing with ${activeClaims.length} active claim(s).`);
-    appendLog({ event: 'stop', agent: agentName, loop_count: loopCount, action: 'continue_claimed' });
-    return { stop: false, continue_claimed: true, activeClaims };
+    appendLog({ event: 'stop', agent: agentName, reason, loop_count: state.loop_count, action: 'continue_claimed' }, projectRoot);
+    return { stop: false, continue_claimed: true, activeClaims: activeClaims.map(([id]) => id), loop_count: state.loop_count };
   }
 
-  const candidates = items.filter(
-    (i) =>
-      i.auto_start &&
-      i.status === 'todo' &&
-      isItemUnblocked(i, items) &&
-      i.authority === 'agent' &&
-      (i.risk_tier === 'low' || i.risk_tier === 'medium')
-  );
-
+  const workData = readJson(workItemsPath);
+  const items = workData?.items || [];
+  const candidates = getSafeAutoStartCandidates(items);
   if (candidates.length > 0) {
-    candidates.sort((a, b) => a.order - b.order);
     const next = candidates[0];
-    console.log(`[stop] Claiming next safe item: ${next.id}: ${next.title}`);
     claims.claims = claims.claims || {};
     claims.claims[next.id] = {
       claimed_by: agentName,
@@ -267,57 +200,91 @@ function onStop(agentName, reason) {
     };
     next.status = 'claimed';
     next.owner = agentName;
-    writeJson(WORK_ITEMS_PATH, { ...readJson(WORK_ITEMS_PATH), items });
-    writeJson(CLAIMS_PATH, claims);
-    appendLog({ event: 'stop', agent: agentName, loop_count: loopCount, action: 'auto_claim', item: next.id });
-    return { stop: false, autoClaimed: next.id };
+    writeJson(workItemsPath, { ...workData, items });
+    writeJson(claimsPath, claims);
+    appendLog({ event: 'stop', agent: agentName, reason, loop_count: state.loop_count, action: 'auto_claim', item: next.id }, projectRoot);
+    return { stop: false, autoClaimed: next.id, loop_count: state.loop_count };
   }
 
-  console.log(`[stop] No safe auto_start items available. Session can end.`);
-  appendLog({ event: 'stop', agent: agentName, loop_count: loopCount, action: 'idle' });
-  return { stop: false, idle: true };
+  appendLog({ event: 'stop', agent: agentName, reason, loop_count: state.loop_count, action: 'idle' }, projectRoot);
+  return { stop: true, idle: true, loop_count: state.loop_count };
 }
 
-function onSessionEnd(agentName) {
-  const claims = readJson(CLAIMS_PATH) || { claims: {} };
-  const activeClaims = getActiveClaims(claims);
+export function onSessionEnd(payload = {}, projectRoot) {
+  const agentName = payload.agent_name || payload.agent || 'cursor-agent';
+  const { claimsPath } = resolvePaths(projectRoot);
+  const claims = readJson(claimsPath) || { claims: {} };
+  const activeClaims = getActiveClaims(claims).map(([id]) => id);
 
-  console.log(`[sessionEnd] Session ending for agent ${agentName}`);
-  if (activeClaims.length > 0) {
-    console.log(`  Unresolved claims: ${activeClaims.map(([id]) => id).join(', ')}`);
+  appendLog({ event: 'sessionEnd', agent: agentName, active_claims: activeClaims }, projectRoot);
+  writeHookState({ loop_count: 0 }, projectRoot);
+  return { session_ended: true, active_claims: activeClaims };
+}
+
+export function handleHookEvent(event, payload = {}, projectRoot) {
+  switch (event) {
+    case 'sessionStart':
+      return onSessionStart(payload, projectRoot);
+    case 'afterFileEdit':
+      return onAfterFileEdit(payload, projectRoot);
+    case 'subagentStart':
+      return onSubagentStart(payload, projectRoot);
+    case 'subagentStop':
+      return onSubagentStop(payload, projectRoot);
+    case 'stop':
+      return onStop(payload, projectRoot);
+    case 'sessionEnd':
+      return onSessionEnd(payload, projectRoot);
+    default:
+      throw new Error(`Unknown hook event: ${event}`);
   }
-
-  appendLog({ event: 'sessionEnd', agent: agentName, active_claims: activeClaims.map(([id]) => id) });
-  loopCount = 0;
-  return { session_ended: true };
 }
 
-const event = process.argv[2];
+function parseStdinJson() {
+  if (process.stdin.isTTY) return {};
+  try {
+    const raw = readFileSync(0, 'utf8').trim();
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
-switch (event) {
-  case 'sessionStart':
-    onSessionStart(process.argv[3] || 'unknown-agent');
-    break;
-  case 'afterFileEdit':
-    onAfterFileEdit(
-      process.argv[3] || '',
-      process.argv[4] || 'unknown-agent',
-      process.argv.slice(5)
-    );
-    break;
-  case 'subagentStart':
-    onSubagentStart(process.argv[3] || 'unknown-subagent', process.argv[4] || '');
-    break;
-  case 'subagentStop':
-    onSubagentStop(process.argv[3] || 'unknown-subagent', process.argv.slice(4));
-    break;
-  case 'stop':
-    onStop(process.argv[3] || 'unknown-agent', process.argv[4] || 'unknown');
-    break;
-  case 'sessionEnd':
-    onSessionEnd(process.argv[3] || 'unknown-agent');
-    break;
-  default:
-    console.error('Unknown hook event. Usage: agent-workboard.mjs <event> [args...]');
+function buildPayloadFromArgs(event, args, stdinPayload) {
+  const payload = { ...stdinPayload };
+  if (event === 'afterFileEdit') {
+    if (!payload.file_path && args[0]) payload.file_path = args[0];
+    if (!payload.agent_name && args[1]) payload.agent_name = args[1];
+    if (!payload.claimed_item_ids && args.length > 2) payload.claimed_item_ids = args.slice(2);
+  } else if (event === 'subagentStart') {
+    if (!payload.subagent_name && args[0]) payload.subagent_name = args[0];
+    if (!payload.task && args[1]) payload.task = args[1];
+  } else if (event === 'subagentStop') {
+    if (!payload.subagent_name && args[0]) payload.subagent_name = args[0];
+    if (!payload.completed_item_ids && args.length > 1) payload.completed_item_ids = args.slice(1);
+  } else if (event === 'stop') {
+    if (!payload.agent_name && args[0]) payload.agent_name = args[0];
+    if (!payload.reason && args[1]) payload.reason = args[1];
+  } else if (args[0] && !payload.agent_name) {
+    payload.agent_name = args[0];
+  }
+  return payload;
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) {
+  const event = process.argv[2];
+  if (!event) {
+    console.error('Usage: agent-workboard.mjs <event> [args...]');
     process.exit(1);
+  }
+  const stdinPayload = parseStdinJson();
+  const payload = buildPayloadFromArgs(event, process.argv.slice(3), stdinPayload);
+  try {
+    const result = handleHookEvent(event, payload);
+    console.log(JSON.stringify(result));
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
 }

@@ -1,67 +1,161 @@
 # Innodata AI Hackathon — Project Master Plan
 
-> **Track:** Track 1 — Coding Task Factory  
-> **Compulsory repository list:** pallets/click, colinhacks/zod, open-source-parsers/jsoncpp  
-> **Framework:** Harbor == 0.25.x  
-> **Status:** Planning / Pre-implementation  
-> **Owner:** Solo / Team of 1–4
+> **Track:** Track 1 — Coding Task Factory
+> **Compulsory repository list:** `pallets/click`, `colinhacks/zod`, `open-source-parsers/jsoncpp`
+> **Selected primary repository:** `pallets/click` (with pluggable `RepoAdapter` architecture)
+> **Framework:** Harbor `== 0.25.*` (verified `0.25.0`, Python >= 3.12)
+> **Status:** Active Execution (6-Stage SDLC)
 
 ---
 
 ## 1. Executive Summary
 
-The Innodata AI Hackathon (Track 1) requires participants to build an **automated Coding Task Factory pipeline** that:
+The Innodata AI Hackathon (Track 1) requires an **automated Coding Task Factory pipeline** that:
 
-1. Clones one of the three compulsory public repositories at a chosen **real, recent, stable starting commit** (a release tag is ideal).
-2. Continuously produces **5 distinct, substantively different feature-development task packages** from that single repository.
-3. Packages each task per the **Harbor 0.25.x** task package specification.
-4. Validates every task through Harbor's two-pass matrix: **Baseline (nop)** → reward 0.0 and **Oracle (oracle)** → reward 1.0.
-5. Delivers a runnable pipeline, sample task packages, validation evidence, a technical explanation, and a walkthrough demo video.
+1. Clones one of the three compulsory public repositories at a chosen **real, recent, stable starting commit** (release tag ideal).
+2. Automatically produces **5 distinct, substantively different feature-development task packages** from that single repository.
+3. Packages each task per the verified **Harbor 0.25.0** task package specification (`instruction.md`, `task.toml`, `environment/Dockerfile`, `solution/solve.sh` + `solution/patch.diff`, `tests/test.sh` + `tests/grade.py` + `fail_to_pass.json` + `pass_to_pass.json`).
+4. Validates every task through **5 adversarial verification gates**, including Harbor's two-pass matrix (**Baseline `nop`** → reward `0.0`, **Oracle `oracle`** → reward `1.0`), full regression preservation, multi-run stability, and diff-scoped AST mutation testing (`>= 80%`, target `100%` kill rate).
+5. Delivers runnable CLI source code, 5 commit-tagged task packages, archived validation & mutation evidence, technical explanation with model/tool declarations, and a walkthrough demo video.
 
-**Key constraint:** Arbitrary repositories, and projects built in Django, Flask, FastAPI, React, Java, or Kotlin are **not permitted**. We must choose exactly one of the three listed repositories.
+**Key constraint:** Arbitrary repositories, and target repos built in Django, Flask, FastAPI, React, Java, or Kotlin are **not permitted**. We strictly target `pallets/click` from the compulsory list.
 
+---
+
+## 2. Requirements Breakdown (R1–R14)
+
+| # | Requirement | Detail |
+|---|-------------|--------|
+| R1 | Track selection | Track 1: Coding Task Factory (automated pipeline, not hand-crafted tasks) |
+| R2 | Repository | Exactly one of: `pallets/click` (Python/pytest), `colinhacks/zod` (TS/pnpm+vitest), `open-source-parsers/jsoncpp` (C++/CMake+ctest) |
+| R3 | Starting commit | Real, recent, stable commit (release tag ideal); repo must build + pass existing tests at this commit; full 40-char hash recorded in `task.toml` `[metadata].base_commit` |
+| R4 | Pipeline language | CLI-first Python 3.12 pipeline; generated tasks execute using the target repo's own language, deps, and test runner |
+| R5 | Task count & variation | 5 distinct, substantively different tasks across 5 orthogonal variation axes — not mere rewording/renaming |
+| R6 | Task origin | Every task starts from a clean real commit where all existing tests pass; bug-fix tasks out of scope |
+| R7 | Feature novelty | Generated features must **not exist upstream** at `base_commit` (and no PR-reversal shortcuts) |
+| R8 | Framework | Harbor `== 0.25.*` (`pip install "harbor==0.25.*"`, requires Python >= 3.12) |
+| R9 | Infrastructure | Docker running; Harbor CLI `0.25.x` on PATH; Git installed; LLM API keys in env vars (provider-agnostic OpenAI-compatible + deterministic replay cache) |
+| R10 | Task package | Harbor 0.25.0 components: `instruction.md`, `task.toml`, `environment/Dockerfile`, `solution/solve.sh` (+ `patch.diff`), `tests/test.sh` (+ `grade.py`, `fail_to_pass.json`, `pass_to_pass.json`, feature tests) |
+| R11 | Validation matrix | `nop` → `0.0`; `oracle` → `1.0`; any `pass_to_pass` failure → `0.0`; all `fail_to_pass` pass → `1.0`; `null` = environmental crash |
+| R12 | Deliverables | D1 Runnable Source Code, D2 Sample Outputs, D3 Validation Evidence, D4 Technical Explanation, D5 Walkthrough Demo |
+| R13 | Security scope | Standard feature development only; out of scope: exploits/vulnerabilities, malicious code, tests needing external network or real credentials |
+| R14 | Declarations | Every model, agent, and tool used must be declared in `documentation/MODELS_AND_TOOLS.md` and Technical Explanation |
+
+---
+
+## 3. High-Level Closed-Loop Pipeline Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  TASKFORGE-AI CLOSED-LOOP CODING TASK FACTORY (CLI-FIRST PYTHON 3.12)   │
+├─────────────────────────────────────────────────────────────────────────┤
+│  1. REPO INGEST & AST ARCHAEOLOGY (ClickPythonAdapter)                  │
+│     - Clean clone & checkout at locked 40-char base_commit              │
+│     - Verify 100% baseline pytest pass + collect pass_to_pass node IDs  │
+│     - AST-index public modules/classes/functions + upstream novelty map │
+│                                                                         │
+│  2. ORTHOGONAL 5-AXIS IDEATION & DIVERSITY GATE                         │
+│     - Provider-agnostic OpenAI-compatible LLM + SHA-256 disk cache      │
+│     - 5 distinct library axes + pairwise diversity & novelty guard      │
+│                                                                         │
+│  3. SPEC-FIRST GENERATION & ANTI-LEAKAGE LINTER                         │
+│     - Generate unambiguous instruction.md first                         │
+│     - Enforce required sections, zero solution hints, zero network/auth │
+│                                                                         │
+│  4. ISOLATED GIT-WORKTREE SYNTHESIS & SELF-HEALING LOOP                 │
+│     - Apply edits inside isolated git worktree at base_commit           │
+│     - Run pytest with bounded repair loop (<= 3 attempts)               │
+│     - Extract genuine `git diff` -> solution/patch.diff + solve.sh      │
+│                                                                         │
+│  5. SPEC-DRIVEN ADVERSARIAL TEST SYNTHESIS                              │
+│     - Generate hidden pytest suite from instruction.md contract         │
+│     - Verify RED on pristine worktree, GREEN with patch applied         │
+│     - Assemble Harbor 0.25.0 package (strict LF line endings)           │
+│                                                                         │
+│  6. 5-GATE ADVERSARIAL VERIFICATION ENGINE                              │
+│     - Gate 1: Schema, LF check, git apply --check, harbor tasks check   │
+│     - Gate 2: RED Gate (`harbor run -a nop` == 0.0)                     │
+│     - Gate 3: GREEN + Regression (`harbor run -a oracle` == 1.0)        │
+│     - Gate 4: Stability Gate (3x repeated runs, 0% flakiness)           │
+│     - Gate 5: Diff-Scoped AST Mutation Gate (>= 80%, target 100% kill)  │
+│                                                                         │
+│  7. EVIDENCE & R14 DECLARATION COMPILER                                 │
+│     - Emit evidence/VALIDATION_REPORT.md + documentation/MODELS_AND_TOOLS.md │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 4. Six-Stage SDLC Execution Plan
+
+| Stage | Goal | Key Activities | Exit Criteria |
+|-------|------|----------------|---------------|
+| **Stage 1: DEFINE** | Governance, Env & Hygiene | Python 3.12 `.venv`, `harbor==0.25.0`, Docker verified; repair hooks, workboard, tests, CI, docs, LF `.gitattributes`; trim unused web stubs | All governance & CI checks pass; env verified |
+| **Stage 2: PLAN** | Harbor 0.25.0 Contract & Pilot | Capture `harbor tasks schema`/`init`; lock `pallets/click` release tag & `base_commit`; rewrite `TEMPLATES/`; pass 1 pilot task (`nop=0.0`, `oracle=1.0`) | Verified templates & 1 passing Docker pilot task |
+| **Stage 3: BUILD** | Automated Factory Core (TDD) | Build modular `<600`-line pipeline (`adapters`, `repo_ingest`, `ideator`, `worktree_manager`, `synthesizer`, `test_generator`, `package_builder`, `harbor_validator`, `mutation_tester`, `cli`) | Full pytest pyramid passes 100% |
+| **Stage 4: VERIFY** | 5 Tasks + 5-Gate Validation | Generate 5 orthogonal `pallets/click` tasks (+ backup); pass Gates 1–5 (`nop=0.0`, `oracle=1.0`, stability, AST mutation kills >= 80%) | 5 validated task packages + replay check |
+| **Stage 5: REVIEW** | Deliverables D1–D5 | `README.md`, `SETUP.md`, `VALIDATION_REPORT.md`, `FAILURES_AND_FIXES.md`, `MODELS_AND_TOOLS.md`, `TECHNICAL_EXPLANATION.md`, demo video | All 5 deliverables complete & QA'd |
+| **Stage 6: SHIP** | Pre-Mortem Audit & Release | Clean-room clone test, Edge-Case A–F check, R1–R14 audit, workboard resolution, PR merge to `main`, tag `v1.0.0-submission` | Submission-ready ahead of Dec 13 |
+
+---
+
+## 5. Repository Selection Analysis (Compulsory List)
+
+| Repository | Language | Domain | Test Runner | Build Complexity | Verdict |
+|------------|----------|--------|-------------|------------------|---------|
+| **`pallets/click`** | Python | CLI library | pytest | Low (`pip install -e .`) | **Primary Selection** — fastest Docker/pytest iteration, rich library feature surface, native Python fit |
+| `colinhacks/zod` | TS/JS | Schema validation | vitest | Medium (Node + pnpm + build) | Extension adapter stub (`ZodAdapter`) |
+| `open-source-parsers/jsoncpp` | C++ | JSON library | CMake + ctest | High (compiler + CMake) | Extension adapter stub (`JsonCppAdapter`) |
+
+---
+
+## 6. 360° Edge Cases & Mitigations (Summary)
+
+Full 360° catalog lives in `documentation/agent-governance/EDGE_CASES.md`. Critical mitigations built directly into the pipeline:
+- **Python 3.12 requirement for Harbor 0.25.0:** Dedicated `.venv` on Python 3.12; task Dockerfiles use `python:3.12-slim` and never install `harbor` inside the task image.
+- **Windows CRLF container crash:** `.gitattributes` + `fs_utils.py` LF-only writer + governance validator CRLF gate.
+- **Hallucinated unified diffs:** Isolated `git worktree` edits + real `git diff` + `git apply --check`.
+- **Weak/tautological tests:** Spec-driven test synthesis + RED baseline gate + AST mutation kill gate (`>= 80%`).
+- **LLM API rate limits / reproducibility:** SHA-256 disk cache + `--replay` offline mode + automatic R14 telemetry logging.
 
 ---
 
 ## 7. Risk Register (Top 10)
 
-| Rank | Risk | Probability | Impact | Owner | Mitigation |
-|------|------|-------------|--------|-------|------------|
-| 1 | Docker/Harbor environment fails in judge env | Medium | High | All | Validate in clean container; pin versions; document setup |
-| 2 | Oracle reward < 1.0 due to patch/test issues | Medium | High | Task author | Test apply on fresh clone; second-person review |
-| 3 | Task variation deemed superficial | Low | High | Ideation lead | Define 5 variation dimensions upfront; pairwise review |
-| 4 | Build too slow (jsoncpp C++) | Medium | Medium | Infra lead | Start with click; optimize Dockerfile caching |
-| 5 | Flaky feature tests | Medium | Medium | Test author | Repeat runs; pin seeds; exclude timing tests |
-| 6 | Model API limits | Low | Medium | Pipeline lead | Cache outputs; offline fallback |
-| 7 | Demo video issues | Low | Medium | Presenter | Record early; backup tool |
-| 8 | Deadline slip | Low | High | Team lead | Internal deadline -7 days; timebox phases |
-| 9 | Repo choice mismatch with team skills | Low | Medium | Team lead | Repo selection matrix; switch early if needed |
-| 10 | Missing validation evidence | Low | Medium | All | Automate log capture; checklist per task |
+| Rank | Risk | Probability | Impact | Mitigation |
+|------|------|-------------|--------|------------|
+| 1 | Docker/Harbor env mismatch in judge env | Medium | High | Pin `harbor==0.25.*`, `python:3.12-slim`, test in clean container |
+| 2 | Oracle reward < 1.0 due to patch/test drift | Medium | High | Real `git worktree` `git diff` + `git apply --check` + full baseline regression pass |
+| 3 | Windows CRLF breaks Linux container scripts | High | High | LF enforced in `.gitattributes`, `fs_utils.py`, and governance validator |
+| 4 | Task variation deemed superficial | Low | High | 5 orthogonal library axes + automated `diversity_gate.py` pairwise scoring |
+| 5 | Flaky feature tests | Low | Medium | 3x container stability gate; no timing/network dependencies |
+| 6 | Weak feature tests fail mutation review | Medium | High | Automated AST mutation gate (`>= 80%`, target `100%` kill) + test hardening loop |
+| 7 | Model API limits or cost spikes | Medium | Medium | Provider-agnostic OpenAI-compatible client + SHA-256 disk replay cache |
+| 8 | Scope creep (UI/auth web app) misses deadline | High | High | Strict CLI-first YAGNI (`ponytail`) — zero unused web/auth stubs |
+| 9 | Missing validation evidence or R14 declarations | Low | High | Automated `evidence_compiler.py` emitting D3 report & `MODELS_AND_TOOLS.md` |
+| 10 | Demo video / deadline slip | Low | High | Internal deadline Dec 13 (1 week buffer before Dec 20) |
 
 ---
 
 ## 8. Success Criteria (Alignment to Judging Criteria)
 
-| Judging Criterion | Weight | How We Satisfy |
-|-------------------|--------|----------------|
-| Implementation & Repeatability | High | Automated pipeline; clean repo; setup instructions; judges can run in Docker |
-| Validity & Validation Evidence | High | Strict Harbor matrix (nop=0.0, oracle=1.0); logs; mutation testing evidence |
-| Task Quality & Novelty | Medium | 5 substantively different features; clear instruction.md; features absent upstream |
-| Technical Explanation | Medium | Design decisions, assumptions, reused components, model choices, variation strategy |
-| Walkthrough Demo | Medium | Video showing end-to-end pipeline |
+| Judging Criterion | Weight | How TaskForge-AI Satisfies |
+|-------------------|--------|----------------------------|
+| Implementation & Repeatability | High | Modular CLI pipeline, pluggable `RepoAdapter`, `--replay` cache, clean Docker/Harbor setup |
+| Validity & Validation Evidence | High | 5-gate verification (`nop=0.0`, `oracle=1.0`, 0 Click regressions, 3x stability, AST mutation kill matrix, raw logs) |
+| Task Quality & Novelty | Medium | 5 orthogonal additive library features on `pallets/click`, provably absent upstream, clear `instruction.md` |
+| Technical Explanation | Medium | `TECHNICAL_EXPLANATION.md` + auto-generated `MODELS_AND_TOOLS.md` tracing R1–R14 |
+| Walkthrough Demo | Medium | Concise end-to-end terminal demo showing ingest → ideation → synthesis → Harbor validation → mutation kills |
 
 ---
 
-## 9. Immediate Next Steps (Phase 0)
+## 9. Immediate Execution Milestones
 
-1. [ ] Install Docker Desktop / Engine; verify `docker info`
-2. [ ] Install Harbor CLI 0.25.x; verify `harbor --version`
-3. [ ] Install Git; verify `git --version`
-4. [ ] Clone all 3 compulsory repos to compare
-5. [ ] Choose one repository; checkout a release tag; verify build + tests pass
-6. [ ] Record full 40-char commit hash → will go in `task.toml` `base_commit`
-7. [ ] Create `TEMPLATES/` directory with task.toml, instruction.md, Dockerfile, JSON test templates
-8. [ ] Initialize pipeline repo with README + setup instructions
+1. **Stage 1 (DEFINE):** Complete `.venv` (Python 3.12 + `harbor==0.25.0`), fix governance/CI/docs, trim unused stubs, merge to `main`.
+2. **Stage 2 (PLAN):** Verify `harbor tasks schema`, lock `pallets/click` `base_commit`, rewrite `TEMPLATES/`, pass 1 pilot task (`nop=0.0`, `oracle=1.0`).
+3. **Stage 3 (BUILD):** Build modular CLI pipeline via strict RED→GREEN→REFACTOR TDD (`testing/` 100% green).
+4. **Stage 4 (VERIFY):** Generate & 5-gate validate all 5 `pallets/click` task packages.
+5. **Stage 5–6 (REVIEW & SHIP):** Compile D1–D5 deliverables, record walkthrough demo, run clean-clone audit, tag `v1.0.0-submission`.
 
 ---
 
@@ -69,161 +163,13 @@ The Innodata AI Hackathon (Track 1) requires participants to build an **automate
 
 | Document | Purpose |
 |----------|---------|
-| `PLAN.md` | This master plan (phases, edge cases, risks, success criteria) |
-| `RESEARCH.md` | Research on Harbor 0.25.x and the 3 compulsory repositories |
-| `REPO_ANALYSIS.md` | Detailed comparison & final repo recommendation |
-| `TASK_SPEC.md` | Detailed spec for each of the 5 task packages |
-| `HARBOR_VALIDATION.md` | Harbor validation matrix, commands, expected rewards |
-| `EDGE_CASES.md` | Consolidated 360° edge cases & mitigations |
-| `DELIVERABLES.md` | Deliverables checklist & evaluation alignment |
-| `TIMELINE.md` | Milestones and schedule |
-| `TEMPLATES/*.*` | Reusable templates for task packages |
-
-
----
-
-## 6. 360° Edge Cases & Risk Mitigation
-
-This section enumerates edge cases across technical, process, quality, and compliance dimensions, with concrete mitigations.
-
-### 6.1 Technical / Infrastructure Edge Cases
-
-| # | Edge Case | Impact | Mitigation |
-|---|-----------|--------|------------|
-| T1 | Docker daemon not running / unavailable in judge environment | All Harbor runs fail; null reward | Document Docker requirement; include `docker info` check in setup script; containerize the pipeline itself |
-| T2 | Harbor CLI version != 0.25.x | Validation commands fail or behave unexpectedly | Pin `harbor==0.25.*`; verify `harbor --version` in setup; fail fast on mismatch |
-| T3 | base_commit repo does not build or existing tests fail | Invalid starting point; violates R3/R6 | Verify `build + test pass` at the chosen commit **before** generating tasks; prefer release tags |
-| T4 | Chosen commit too old / feature already exists upstream | Violates R7 (feature novelty) | Check git log / changelog after base_commit; ensure proposed features are absent at that commit |
-| T5 | Reference solution patch fails to apply cleanly | Oracle run fails; reward ≠ 1.0 | Generate patch with `git diff` against base_commit; test apply on fresh clone; use `git apply --check` |
-| T6 | Regression tests (pass_to_pass) fail after oracle applied | Reward forced to 0.0 | Curate pass_to_pass carefully from existing suite; run them in oracle pass; exclude flaky tests |
-| T7 | Feature tests flaky / non-deterministic | Oracle reward < 1.0 or inconsistent | Run feature tests multiple times; pin test order/seeds; exclude timing-dependent tests |
-| T8 | Tests require external network or real credentials | Out of scope per security rules (R13) | Avoid network-dependent tests; use mocks/fixtures; declare no credentials |
-| T9 | Feature is a security vulnerability / exploit | Disqualification risk | Restrict feature ideation to standard feature development; security-review each task |
-| T10 | Model API rate limits / missing keys | Pipeline stalls during ideation/solution gen | Cache LLM outputs; allow offline/manual fallback; declare models in tech doc; keys in env vars only |
-| T11 | Docker build timeout (esp. jsoncpp C++ build) | Validation never completes | Optimize Dockerfile layer caching; set build timeout; prefer click/zod for speed |
-| T12 | Harbor runs inside container; volume/permissions issues | Output logs not accessible | Use `--no-delete -y`; mount output dir; verify out_dir contents after each run |
-
-### 6.2 Task Quality Edge Cases
-
-| # | Edge Case | Impact | Mitigation |
-|---|-----------|--------|------------|
-| Q1 | Tasks differ only by rewording/renaming | Violates R5 (variation strategy) | Define 5 distinct variation dimensions (new CLI flag, new schema method, new JSON parser option, error-handling mode, output format); review pairwise for substantive difference |
-| Q2 | instruction.md ambiguous or incomplete | AI being evaluated can't implement correctly | Include: context, requirements, acceptance criteria, constraints, example inputs/outputs, test commands; review with a second person |
-| Q3 | Task too easy or too hard | Poor task quality score | Calibrate difficulty by measuring oracle pass rate and estimated effort; target medium difficulty |
-| Q4 | solution/ patch incomplete or incorrect | Oracle reward < 1.0 | Have a second developer implement from instruction.md alone and verify tests pass |
-| Q5 | pass_to_pass missing existing regression tests | Validation matrix invalid | Derive pass_to_pass from the repo's actual existing test suite at base_commit; document selection rationale |
-| Q6 | fail_to_pass doesn't actually test the new feature | Reward metric meaningless | Ensure fail_to_pass tests fail at baseline (nop) and pass at oracle |
-
-### 6.3 Process / Delivery Edge Cases
-
-| # | Edge Case | Impact | Mitigation |
-|---|-----------|--------|------------|
-| P1 | Team member unavailability | Delivery delay | Solo-friendly design; document all decisions; modular pipeline |
-| P2 | Walkthrough demo video fails / poor quality | Deliverable incomplete | Record early (Phase 4-5); keep script short; backup screen-recording tool |
-| P3 | Technical explanation missing model/tool declarations | Violates R14 | Maintain running `MODELS_AND_TOOLS.md` appendix; include in technical explanation |
-| P4 | Submission deadline missed | Disqualification | Work backward from Dec 20 finalist date; internal deadline 1 week early; timebox phases |
-| P5 | Judges run in different standardized Docker env | Reproducibility risk | Test pipeline in clean Docker container; pin all dependency versions; provide exact setup instructions |
-
-### 6.4 Compliance Edge Cases
-
-| # | Edge Case | Impact | Mitigation |
-|---|-----------|--------|------------|
-| C1 | Using Django/Flask/FastAPI/React/Java/Kotlin repo | Disqualified (not permitted) | Strictly use one of the 3 compulsory repos |
-| C2 | Bug-fix task submitted instead of feature | Out of scope | Gate task ideation: "new feature or behaviour change only"; review each task type |
-| C3 | Starting from modified repository | Violates R6 | Always checkout clean `base_commit`; never apply local mods before task generation |
-| C4 | Undeclared model/tool usage | Documentation non-compliance | List every model, agent, and tool used in technical explanation |
-
-
----
-
-## 5. Repository Selection Analysis (Compulsory List)
-
-Participants choose **exactly one**. The choice should align with team language proficiency and Docker build simplicity.
-
-| Repository | Language | Domain | Test Runner | Build Complexity | Pros | Cons / Risks |
-|------------|----------|--------|-------------|------------------|------|--------------|
-| **pallets/click** | Python | CLI toolkit | pytest | Low (`pip install -e .`) | Easiest Docker image; fast test iteration; rich CLI feature surface for task ideas; Python pipeline natural fit | Simpler codebase = fewer deep feature opportunities |
-| **colinhacks/zod** | TS/JS | Schema validation | vitest | Medium (Node, pnpm, build) | Modern, active; clear schema API; good feature surface | Node/pnpm version pinning; build step adds Docker complexity |
-| **open-source-parsers/jsoncpp** | C++ | JSON library | CMake + ctest | High (C++ compiler, CMake) | C++ domain distinct; stable API | Slow builds; compiler/CMake version fragility; longest feedback loop |
-
-### Recommendation
-**Start with pallets/click** for the first working pipeline (lowest build complexity, fastest validation loop). If time permits, replicate the pipeline pattern for zod or jsoncpp as a stretch goal. This de-risks Docker/Harbor environment issues early.
-
-> Final repo decision must be recorded in `task.toml` under `base_commit` and the technical documentation.
-
-
----
-
-## 4. Phase-by-Phase Execution Plan
-
-| Phase | Goal | Key Activities | Exit Criteria |
-|-------|------|----------------|---------------|
-| **Phase 0** | Setup & Repo Selection | Install Docker, Harbor CLI 0.25.x, Git; clone all 3 candidate repos; pick one; verify build + tests at release tag | Environment verified; 1 repo selected + base_commit recorded |
-| **Phase 1** | Pipeline Skeleton | Build repo-ingest module; LLM feature ideation; task package scaffolding (templates) | Pipeline can generate a task package skeleton |
-| **Phase 2** | Task Generation (5 tasks) | Generate 5 substantively different tasks; write instruction.md, solution patch, test lists, Dockerfile, task.toml | 5 complete task packages exist |
-| **Phase 3** | Harbor Validation | Run nop + oracle passes for all 5 tasks; log rewards; fix environmental crashes | All 5 tasks: nop=0.0, oracle=1.0 |
-| **Phase 4** | Mutation Testing | Deliberately break reference impls; confirm feature tests detect breaks | Mutation evidence documented |
-| **Phase 5** | Deliverables | Runnable source, sample outputs, validation evidence, technical explanation, demo video | All 5 deliverables complete |
-| **Phase 6** | Submission | Final review against judging criteria; submit before deadline | Submission package ready |
-
-
----
-
-## 3. High-Level Pipeline Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  CODING TASK FACTORY PIPELINE                               │
-├─────────────────────────────────────────────────────────────┤
-│  1. REPO INGEST                                             │
-│     - Clone chosen repo at base_commit                      │
-│     - Verify build + existing test suite passes             │
-│     - Record 40-char hash in task.toml                      │
-│                                                             │
-│  2. FEATURE DISCOVERY / IDEATION                            │
-│     - Mine repo (issues, PRs, docs, changelog, README)      │
-│     - LLM proposes 5+ candidate features (not upstream)     │
-│     - Filter for: novelty, feasibility, testability         │
-│                                                             │
-│  3. TASK SPECIFICATION                                      │
-│     - Generate instruction.md per task                      │
-│     - Write reference solution patch (solution/)            │
-│     - Author fail_to_pass.json + pass_to_pass.json          │
-│     - Write Dockerfile (environment/)                       │
-│     - Write task.toml                                       │
-│                                                             │
-│  4. HARBOR VALIDATION (automated, repeatable)               │
-│     - harbor run -p <task> -a nop -k 1  → expect 0.0        │
-│     - harbor run -p <task> -a oracle -k 1 → expect 1.0      │
-│     - Log results, capture failure cases                    │
-│                                                             │
-│  5. MUTATION TESTING (recommended)                          │
-│     - Break reference impl; confirm feature tests fail      │
-│                                                             │
-│  6. PACKAGE & DELIVER                                       │
-│     - Tag to starting commit                                │
-│     - Compile validation evidence + tech doc + demo video   │
-└─────────────────────────────────────────────────────────────┘
-```
-
-
----
-
-## 2. Requirements Breakdown (from guidelines)
-
-| # | Requirement | Detail |
-|---|-------------|--------|
-| R1 | Track selection | Track 1: Coding Task Factory (automated pipeline, not hand-crafted tasks) |
-| R2 | Repository | Exactly one of: pallets/click (Python/pytest), colinhacks/zod (TS/pnpm+vitest), open-source-parsers/jsoncpp (C++/CMake+ctest) |
-| R3 | Starting commit | Real, recent, stable commit (release tag ideal); repo must build + pass existing tests at this commit; full 40-char hash recorded in `task.toml` under `base_commit` |
-| R4 | Pipeline language | Any language (Python suggested); generated tasks must run using the repo's own language, deps, and test runner |
-| R5 | Task count & variation | 5 distinct, substantively different tasks; differ in behaviour/rules/interactions — not mere rewording/renaming |
-| R6 | Task origin | Every task starts from a real commit where all existing tests pass; cannot start from a modified repo; bug-fix tasks out of scope |
-| R7 | Feature novelty | Generated features must **not exist upstream** |
-| R8 | Framework | Harbor == 0.25.x (`pip install "harbor==0.25.*"`) |
-| R9 | Infrastructure | Docker running; Harbor CLI 0.25.x on PATH; Git installed; Model API keys in env vars |
-| R10 | Task package | 5 components: `instruction.md`, `solution/`, `tests/`, `environment/`, `task.toml` |
-| R11 | Validation matrix | Baseline (nop) → reward 0.0; Oracle (oracle) → reward 1.0; regression failure → 0.0; all feature pass → 1.0; null = environmental crash |
-| R12 | Deliverables | Runnable source code, sample outputs, validation evidence, technical explanation, walkthrough demo video |
-| R13 | Security scope | Security features permitted if standard feature dev; out of scope: vulnerabilities, malicious code, tests needing external network/real credentials |
-| R14 | Declarations | All models/tools used must be declared in technical documentation |
+| `documentation/architecture/PLAN.md` | Master architectural and SDLC plan |
+| `documentation/architecture/RESEARCH.md` | Harbor `0.25.0` and compulsory repository research |
+| `documentation/architecture/REPO_ANALYSIS.md` | Repository selection matrix and locked `base_commit` |
+| `documentation/architecture/TASK_SPEC.md` | Harbor `0.25.0` package contract and 5 orthogonal Click variation axes |
+| `documentation/harbor/HARBOR_VALIDATION.md` | Harbor validation commands, reward math, and troubleshooting |
+| `documentation/agent-governance/EDGE_CASES.md` | Consolidated 360° edge-case catalog and mitigations |
+| `documentation/user-guides/DELIVERABLES.md` | D1–D5 checklist and judging criteria alignment |
+| `documentation/user-guides/TIMELINE.md` | Milestones and Dec 13 / Dec 20 schedule |
+| `documentation/user-guides/SETUP.md` | Clean environment setup & reproduction instructions |
+| `TEMPLATES/*` | Verified Harbor `0.25.0` task package templates |

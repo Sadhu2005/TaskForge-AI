@@ -1,17 +1,29 @@
-# === Dependencies ===
+# === Dependencies & Virtual Environments ===
 node_modules/
 __pycache__/
 *.pyc
 *.pyo
+.venv/
+venv/
 .env
 .env.local
 .env.*.local
 
-# === Build Outputs ===
+# === Build & Test Outputs ===
 dist/
 build/
 *.egg-info/
 .vite/
+.pytest_cache/
+coverage/
+.nyc_output/
+tests/governance/.tmp-*/
+
+# === Pipeline Runtime Artifacts (regenerable / local) ===
+outputs/
+cache/
+.worktrees/
+.tmp/
 
 # === Agent Session State (local per agent, not committed) ===
 .taskforge-ai/
@@ -29,12 +41,8 @@ build/
 .DS_Store
 Thumbs.db
 
-# === Vendor Agent Skills (large cloned repos - installed separately) ===
+# === Vendor Agent Skills (optional local clones) ===
 .agent-skills/
-
-# === Test Coverage ===
-coverage/
-.nyc_output/
 
 # === Certificates / Secrets ===
 *.pem
