@@ -1,0 +1,371 @@
+{
+  "repo_name": "pallets/click",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "release_tag": "8.5.1",
+  "tasks": [
+    {
+      "task_slug": "duration-param-type",
+      "schema_ok": true,
+      "lf_ok": true,
+      "patch_apply_ok": true,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "nop_duration_sec": 23.391,
+      "oracle_duration_sec": 29.282,
+      "stability_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_kill_rate": 1.0,
+      "mutation_report": {
+        "task_slug": "duration-param-type",
+        "mutants": [
+          {
+            "mutant_id": "m1-boundary_shift",
+            "operator": "boundary_shift",
+            "file_path": "src/click/types.py",
+            "line": 1498,
+            "description": "Mutate comparison operator boundary at src/click/types.py:1498",
+            "killed": true,
+            "duration_sec": 1.156
+          },
+          {
+            "mutant_id": "m2-remove_raise",
+            "operator": "remove_raise",
+            "file_path": "src/click/types.py",
+            "line": 1454,
+            "description": "Suppress validation exception raise at src/click/types.py:1454",
+            "killed": true,
+            "duration_sec": 1.125
+          },
+          {
+            "mutant_id": "m3-invert_condition",
+            "operator": "invert_condition",
+            "file_path": "src/click/types.py",
+            "line": 1454,
+            "description": "Invert conditional branch guard at src/click/types.py:1454",
+            "killed": true,
+            "duration_sec": 0.922
+          },
+          {
+            "mutant_id": "m4-alter_return",
+            "operator": "alter_return",
+            "file_path": "src/click/types.py",
+            "line": 1467,
+            "description": "Replace return value with None at src/click/types.py:1467",
+            "killed": true,
+            "duration_sec": 0.938
+          },
+          {
+            "mutant_id": "m5-flip_boolean",
+            "operator": "flip_boolean",
+            "file_path": "src/click/types.py",
+            "line": 1452,
+            "description": "Flip boolean operator/constant at src/click/types.py:1452",
+            "killed": true,
+            "duration_sec": 0.938
+          }
+        ]
+      },
+      "errors": [],
+      "artifacts": {
+        "nop_dir": "evidence/harbor_logs/duration-param-type/nop",
+        "oracle_dir": "evidence/harbor_logs/duration-param-type/oracle"
+      }
+    },
+    {
+      "task_slug": "option-constraint-rules",
+      "schema_ok": true,
+      "lf_ok": true,
+      "patch_apply_ok": true,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "nop_duration_sec": 24.844,
+      "oracle_duration_sec": 31.062,
+      "stability_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_kill_rate": 1.0,
+      "mutation_report": {
+        "task_slug": "option-constraint-rules",
+        "mutants": [
+          {
+            "mutant_id": "m1-boundary_shift",
+            "operator": "boundary_shift",
+            "file_path": "src/click/core.py",
+            "line": 1443,
+            "description": "Mutate comparison operator boundary at src/click/core.py:1443",
+            "killed": true,
+            "duration_sec": 1.016
+          },
+          {
+            "mutant_id": "m2-remove_raise",
+            "operator": "remove_raise",
+            "file_path": "src/click/core.py",
+            "line": 3122,
+            "description": "Suppress validation exception raise at src/click/core.py:3122",
+            "killed": true,
+            "duration_sec": 0.969
+          },
+          {
+            "mutant_id": "m3-invert_condition",
+            "operator": "invert_condition",
+            "file_path": "src/click/core.py",
+            "line": 1398,
+            "description": "Invert conditional branch guard at src/click/core.py:1398",
+            "killed": true,
+            "duration_sec": 1.047
+          },
+          {
+            "mutant_id": "m4-alter_return",
+            "operator": "alter_return",
+            "file_path": "src/click/core.py",
+            "line": 1428,
+            "description": "Replace return value with None at src/click/core.py:1428",
+            "killed": true,
+            "duration_sec": 0.937
+          },
+          {
+            "mutant_id": "m5-flip_boolean",
+            "operator": "flip_boolean",
+            "file_path": "src/click/core.py",
+            "line": 3122,
+            "description": "Flip boolean operator/constant at src/click/core.py:3122",
+            "killed": true,
+            "duration_sec": 1.266
+          }
+        ]
+      },
+      "errors": [],
+      "artifacts": {
+        "nop_dir": "evidence/harbor_logs/option-constraint-rules/nop",
+        "oracle_dir": "evidence/harbor_logs/option-constraint-rules/oracle"
+      }
+    },
+    {
+      "task_slug": "group-command-aliases",
+      "schema_ok": true,
+      "lf_ok": true,
+      "patch_apply_ok": true,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "nop_duration_sec": 25.234,
+      "oracle_duration_sec": 31.954,
+      "stability_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_kill_rate": 1.0,
+      "mutation_report": {
+        "task_slug": "group-command-aliases",
+        "mutants": [
+          {
+            "mutant_id": "m1-boundary_shift",
+            "operator": "boundary_shift",
+            "file_path": "src/click/core.py",
+            "line": 1828,
+            "description": "Mutate comparison operator boundary at src/click/core.py:1828",
+            "killed": true,
+            "duration_sec": 1.375
+          },
+          {
+            "mutant_id": "m2-remove_raise",
+            "operator": "remove_raise",
+            "file_path": "src/click/core.py",
+            "line": 1826,
+            "description": "Suppress validation exception raise at src/click/core.py:1826",
+            "killed": true,
+            "duration_sec": 0.984
+          },
+          {
+            "mutant_id": "m3-invert_condition",
+            "operator": "invert_condition",
+            "file_path": "src/click/core.py",
+            "line": 1820,
+            "description": "Invert conditional branch guard at src/click/core.py:1820",
+            "killed": true,
+            "duration_sec": 1.141
+          },
+          {
+            "mutant_id": "m4-alter_return",
+            "operator": "alter_return",
+            "file_path": "src/click/core.py",
+            "line": 1843,
+            "description": "Replace return value with None at src/click/core.py:1843",
+            "killed": true,
+            "duration_sec": 0.968
+          },
+          {
+            "mutant_id": "m5-flip_boolean",
+            "operator": "flip_boolean",
+            "file_path": "src/click/core.py",
+            "line": 1826,
+            "description": "Flip boolean operator/constant at src/click/core.py:1826",
+            "killed": true,
+            "duration_sec": 0.937
+          }
+        ]
+      },
+      "errors": [],
+      "artifacts": {
+        "nop_dir": "evidence/harbor_logs/group-command-aliases/nop",
+        "oracle_dir": "evidence/harbor_logs/group-command-aliases/oracle"
+      }
+    },
+    {
+      "task_slug": "command-json-schema-export",
+      "schema_ok": true,
+      "lf_ok": true,
+      "patch_apply_ok": true,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "nop_duration_sec": 24.734,
+      "oracle_duration_sec": 32.406,
+      "stability_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_kill_rate": 1.0,
+      "mutation_report": {
+        "task_slug": "command-json-schema-export",
+        "mutants": [
+          {
+            "mutant_id": "m1-alter_return",
+            "operator": "alter_return",
+            "file_path": "src/click/core.py",
+            "line": 1101,
+            "description": "Replace return value with None at src/click/core.py:1101",
+            "killed": true,
+            "duration_sec": 0.984
+          },
+          {
+            "mutant_id": "m2-flip_boolean",
+            "operator": "flip_boolean",
+            "file_path": "src/click/core.py",
+            "line": 1095,
+            "description": "Flip boolean operator/constant at src/click/core.py:1095",
+            "killed": true,
+            "duration_sec": 1.047
+          },
+          {
+            "mutant_id": "m3-flip_boolean",
+            "operator": "flip_boolean",
+            "file_path": "src/click/core.py",
+            "line": 1096,
+            "description": "Flip boolean operator/constant at src/click/core.py:1096",
+            "killed": true,
+            "duration_sec": 1.171
+          },
+          {
+            "mutant_id": "m1-invert_condition",
+            "operator": "invert_condition",
+            "file_path": "src/click/formatting.py",
+            "line": 328,
+            "description": "Invert conditional branch guard at src/click/formatting.py:328",
+            "killed": true,
+            "duration_sec": 1.172
+          },
+          {
+            "mutant_id": "m2-alter_return",
+            "operator": "alter_return",
+            "file_path": "src/click/formatting.py",
+            "line": 336,
+            "description": "Replace return value with None at src/click/formatting.py:336",
+            "killed": true,
+            "duration_sec": 1.109
+          }
+        ]
+      },
+      "errors": [],
+      "artifacts": {
+        "nop_dir": "evidence/harbor_logs/command-json-schema-export/nop",
+        "oracle_dir": "evidence/harbor_logs/command-json-schema-export/oracle"
+      }
+    },
+    {
+      "task_slug": "context-parameter-provenance",
+      "schema_ok": true,
+      "lf_ok": true,
+      "patch_apply_ok": true,
+      "nop_reward": 0.0,
+      "oracle_reward": 1.0,
+      "nop_duration_sec": 25.032,
+      "oracle_duration_sec": 31.063,
+      "stability_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "mutation_kill_rate": 1.0,
+      "mutation_report": {
+        "task_slug": "context-parameter-provenance",
+        "mutants": [
+          {
+            "mutant_id": "m1-boundary_shift",
+            "operator": "boundary_shift",
+            "file_path": "src/click/core.py",
+            "line": 990,
+            "description": "Mutate comparison operator boundary at src/click/core.py:990",
+            "killed": true,
+            "duration_sec": 1.016
+          },
+          {
+            "mutant_id": "m2-invert_condition",
+            "operator": "invert_condition",
+            "file_path": "src/click/core.py",
+            "line": 972,
+            "description": "Invert conditional branch guard at src/click/core.py:972",
+            "killed": true,
+            "duration_sec": 1.031
+          },
+          {
+            "mutant_id": "m3-alter_return",
+            "operator": "alter_return",
+            "file_path": "src/click/core.py",
+            "line": 993,
+            "description": "Replace return value with None at src/click/core.py:993",
+            "killed": true,
+            "duration_sec": 1.0
+          },
+          {
+            "mutant_id": "m4-flip_boolean",
+            "operator": "flip_boolean",
+            "file_path": "src/click/core.py",
+            "line": 959,
+            "description": "Flip boolean operator/constant at src/click/core.py:959",
+            "killed": true,
+            "duration_sec": 0.937
+          },
+          {
+            "mutant_id": "m5-boundary_shift",
+            "operator": "boundary_shift",
+            "file_path": "src/click/core.py",
+            "line": 991,
+            "description": "Mutate comparison operator boundary at src/click/core.py:991",
+            "killed": true,
+            "duration_sec": 0.922
+          }
+        ]
+      },
+      "errors": [],
+      "artifacts": {
+        "nop_dir": "evidence/harbor_logs/context-parameter-provenance/nop",
+        "oracle_dir": "evidence/harbor_logs/context-parameter-provenance/oracle"
+      }
+    }
+  ],
+  "synthesis_attempts": {
+    "duration-param-type": 1,
+    "option-constraint-rules": 1,
+    "group-command-aliases": 1,
+    "command-json-schema-export": 1,
+    "context-parameter-provenance": 1
+  },
+  "failures": [],
+  "all_tasks_passed": true
+}
