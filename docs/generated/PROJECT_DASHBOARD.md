@@ -1,12 +1,12 @@
 # TaskForge-AI Governance Dashboard
 
-Generated: 2026-12-05T12:29:41.619Z
+Generated: 2026-12-05T12:36:00.833Z
 Project: TaskForge-AI v1.1.0
 Integrator: cursor-agent
 
 ## Summary
 
-- done: 22
+- done: 23
 
 ## Work Items
 
@@ -34,4 +34,5 @@ Integrator: cursor-agent
 | WI-020 | README system design diagrams, end-to-end setup, and feasibility | ship | p1 | low | done | — | no |
 | WI-021 | D4 replay cache provenance telemetry and MODELS_AND_TOOLS disclosure fix | review | p0 | low | done | — | no |
 | WI-022 | AST-targeted source context for live LLM solution synthesis | build | p0 | medium | done | — | no |
+| WI-023 | D1 setup polish, cross-doc metric consistency, clean-room verify, and v1.0.1-submission tag | ship | p1 | low | done | — | no |
 

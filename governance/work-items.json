@@ -710,6 +710,43 @@
       "next_action": "Write failing TDD tests in testing/backend-unit/test_solution_synthesizer.py, implement AST context extraction, re-key replay cache, and verify",
       "resolved_at": "2026-12-05T12:29:41.553Z",
       "resolution_evidence": "TDD RED->GREEN fix: replaced text[:12000] truncation in backend/core/solution_synthesizer.py with general AST-targeted verbatim context extraction (extract_relevant_source_context), CRLF search/replace normalization, and empty-search guard. Verified 24/24 (100%) real Click edit anchors appear verbatim in live synthesis prompts (up from 10/24); re-keyed 5 synthesize replay cache entries and verified taskforge --replay generate produces 0 bytes diff across all 50 task files; documented FF-09; 56/56 offline pytest, 11/11 governance tests, check:governance 0 errors/0 warnings, 0 CR bytes."
+    },
+    {
+      "id": "WI-023",
+      "order": 23,
+      "title": "D1 setup polish, cross-doc metric consistency, clean-room verify, and v1.0.1-submission tag",
+      "summary": "Replace placeholder clone URL in SETUP.md, include -o flag in direct harbor run examples, reconcile Windows (1,222) vs Linux Docker (1,231) pass_to_pass counts and 56 offline test count across SETUP/README/TECHNICAL_EXPLANATION/DELIVERABLES/DEMO_SCRIPT, verify clean-room clone, and cut v1.0.1-submission tag",
+      "phase": "ship",
+      "owner": null,
+      "priority": "p1",
+      "risk_tier": "low",
+      "authority": "agent",
+      "approval": "auto",
+      "status": "done",
+      "auto_start": false,
+      "depends_on": [
+        "WI-022"
+      ],
+      "scope": {
+        "write_globs": [
+          "README.md",
+          "documentation/user-guides/SETUP.md",
+          "documentation/user-guides/DELIVERABLES.md",
+          "documentation/user-guides/DEMO_SCRIPT.md",
+          "documentation/TECHNICAL_EXPLANATION.md",
+          "governance/work-items.json",
+          "docs/generated/PROJECT_DASHBOARD.md"
+        ]
+      },
+      "acceptance": [
+        "Zero <repository-url> placeholders in SETUP.md",
+        "All docs consistently report 56 offline tests, 1,222 Windows / 1,231 Linux Docker pass_to_pass tests, and <360 line modules",
+        "Clean-room clone verification succeeds",
+        "Governance checks and CI pass and v1.0.1-submission tag points to main"
+      ],
+      "next_action": "Polish SETUP.md and related docs, run clean-room clone check, merge, and tag v1.0.1-submission",
+      "resolved_at": "2026-12-05T12:36:00.767Z",
+      "resolution_evidence": "Polished SETUP.md (real repo URL, -o harbor run flag, 56 offline test count, TASKFORGE_MAX_REPAIR_ATTEMPTS), README.md, DELIVERABLES.md, TECHNICAL_EXPLANATION.md, DEMO_SCRIPT.md (reconciled Windows 1,222 vs Linux Docker 1,231 pass_to_pass counts and <360-line modules); verified clean-room clone outside workspace (56/56 offline pytest, taskforge --replay --dry-run ingest indexing 380 symbols on fresh Click checkout, 11/11 governance tests); 0 CR bytes, check:governance 0 errors/0 warnings."
     }
   ]
 }

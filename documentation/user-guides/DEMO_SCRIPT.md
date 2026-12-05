@@ -62,11 +62,11 @@ harbor run -p tasks/duration-param-type -a oracle -e docker -k 1 --no-delete -y
 ```
 *(Pause briefly or highlight the reward summary line printed by Harbor `0.25.0` for both runs.)*  
 **Expected Output Highlights:**
-- `nop` run completes in `~23s` with **`reward = 0.0`** (1,222 `pass_to_pass` tests pass, 5 `fail_to_pass` feature tests fail on baseline).
-- `oracle` run completes in `~25s` with **`reward = 1.0`** (`solve.sh` cleanly applies `patch.diff`, all 1,222 Click regression tests + all 5 feature tests pass).
+- `nop` run completes in `~23s` with **`reward = 0.0`** (1,231 `pass_to_pass` Linux container tests pass, 5 `fail_to_pass` feature tests fail on baseline).
+- `oracle` run completes in `~25s` with **`reward = 1.0`** (`solve.sh` cleanly applies `patch.diff`, all 1,231 Click regression tests + all 5 feature tests pass).
 
 **Narration:**
-> "Now let's watch Harbor `0.25.0` execute the task inside a real Linux Docker container. With the `nop` agent, the container builds cleanly, all 1,222 baseline Click tests pass, our new feature tests fail as expected, and Harbor emits reward `0.0`. With the `oracle` agent, `solve.sh` applies our reference patch cleanly, all baseline and feature tests pass, and Harbor emits reward `1.0`."
+> "Now let's watch Harbor `0.25.0` execute the task inside a real Linux Docker container. With the `nop` agent, the container builds cleanly, all 1,231 baseline Click tests pass, our new feature tests fail as expected, and Harbor emits reward `0.0`. With the `oracle` agent, `solve.sh` applies our reference patch cleanly, all baseline and feature tests pass, and Harbor emits reward `1.0`."
 
 ---
 
